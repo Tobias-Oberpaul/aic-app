@@ -68,6 +68,22 @@ function latestCompletedTurn(chatId, since, codexHome = localHome()) {
   }
 }
 
+function isLocalChatWorking(chatId, codexHome = localHome()) {
+  const history = openHistory(codexHome);
+  if (!history) return false;
+  const { db } = history;
+  try {
+    const turn = db.prepare(`
+      SELECT status, completed_at AS completedAt FROM thread_turns
+      WHERE thread_id = ? AND (root_turn_id IS NULL OR root_turn_id = turn_id)
+      ORDER BY rollout_ordinal DESC LIMIT 1
+    `).get(chatId);
+    return turn?.status === 'inProgress' && turn.completedAt == null;
+  } finally {
+    db.close();
+  }
+}
+
 async function probeQueue(executable) {
   const { stdout } = await run(executable, ['queue', '--help'], runOptions);
   return stdout.includes('--thread') && stdout.includes('--message');
@@ -212,6 +228,15 @@ class CodexChatVoice {
     }
   }
 
+  isWorking(chatId) {
+    if (this.endpoint || !this.queueReady) return false;
+    try {
+      return isLocalChatWorking(chatId);
+    } catch {
+      return false;
+    }
+  }
+
   async submitPrompt(threadId, text) {
     if (!this.endpoint) {
       if (!sessionId.test(threadId) || !this.queueReady || !this.executable || this.closed) return false;
@@ -238,4 +263,4 @@ class CodexChatVoice {
   }
 }
 
-module.exports = { CodexChatVoice, localEndpoint, listLocalDesktopChats, latestCompletedTurn };
+module.exports = { CodexChatVoice, localEndpoint, listLocalDesktopChats, latestCompletedTurn, isLocalChatWorking };

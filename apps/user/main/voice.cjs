@@ -561,6 +561,8 @@ class ChatVoice {
     this.pendingReceipts = new Map();
     this.startedAt = Math.floor(Date.now() / 1000);
     this.notifiedTurns = new Map();
+    this.workingKey = null;
+    this.workingSentAt = 0;
   }
 
   get choices() {
@@ -587,9 +589,17 @@ class ChatVoice {
 
   get chat() { return this.target?.chat ?? null; }
 
-  notifyCompletion(send) {
+  notifyAgentStatus(send) {
     if (this.closed || this.busy || this.recording) return;
     const target = this.target;
+    const workingKey = target?.adapter.isWorking?.(target.chat.id) ? target.key : null;
+    const now = performance.now();
+    if (workingKey !== this.workingKey || (workingKey && now - this.workingSentAt >= 3000)) {
+      send({ t: 'agent_activity', s: workingKey ? 'working' : 'idle' });
+      this.workingKey = workingKey;
+      this.workingSentAt = now;
+    }
+    if (workingKey) return;
     if (!target?.adapter.completion) return;
     const since = Math.max(this.startedAt, Math.floor(Date.now() / 1000) - 60);
     const turn = target.adapter.completion(target.chat.id, since);
@@ -722,6 +732,7 @@ class ChatVoice {
 
   reset() {
     this.recording = null;
+    this.workingKey = null;
     if (this.status?.phase === 'listening') this.status = null;
   }
 

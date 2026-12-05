@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const { test } = require('node:test');
-const { CodexChatVoice, latestCompletedTurn } = require('./codex-chat-voice.cjs');
+const { CodexChatVoice, latestCompletedTurn, isLocalChatWorking } = require('./codex-chat-voice.cjs');
 const { ChatVoice } = require('./voice.cjs');
 
 test('Codex discovery recovers from missing executable and failed queue probe', async (t) => {
@@ -39,16 +39,24 @@ test('only completed turns with a final reply in the selected chat qualify', (t)
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aic-codex-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const db = new DatabaseSync(path.join(dir, 'thread_history_1.sqlite'));
-  db.exec('CREATE TABLE thread_turns (thread_id TEXT, turn_id TEXT, status TEXT, final_agent_item_id TEXT, completed_at INTEGER, rollout_ordinal INTEGER)');
-  const insert = db.prepare('INSERT INTO thread_turns VALUES (?, ?, ?, ?, ?, ?)');
+  db.exec('CREATE TABLE thread_turns (thread_id TEXT, turn_id TEXT, status TEXT, final_agent_item_id TEXT, completed_at INTEGER, rollout_ordinal INTEGER, root_turn_id TEXT)');
+  const insert = db.prepare('INSERT INTO thread_turns VALUES (?, ?, ?, ?, ?, ?, NULL)');
   insert.run('selected', 'old', 'completed', 'reply', 100, 1);
   insert.run('selected', 'new', 'completed', 'reply', 102, 2);
   insert.run('selected', 'incomplete', 'inProgress', 'reply', 103, 3);
   insert.run('selected', 'no-reply', 'completed', null, 104, 4);
   insert.run('other', 'other-turn', 'completed', 'reply', 105, 5);
+  insert.run('working', 'active-turn', 'inProgress', null, null, 6);
+  db.exec("INSERT INTO thread_turns VALUES ('working', 'nested', 'completed', NULL, 106, 7, 'active-turn')");
+  db.exec("INSERT INTO thread_turns VALUES ('working-new', 'root', 'inProgress', NULL, NULL, 7, 'root')");
+  insert.run('selected', 'cancelled', 'interrupted', null, 108, 8);
   db.close();
   assert.deepEqual({ ...latestCompletedTurn('selected', 100, dir) }, { id: 'new', completedAt: 102 });
   assert.equal(latestCompletedTurn('selected', 102, dir), null);
+  assert.equal(isLocalChatWorking('selected', dir), false);
+  assert.equal(isLocalChatWorking('working', dir), true);
+  assert.equal(isLocalChatWorking('working-new', dir), true);
+  assert.equal(isLocalChatWorking('missing', dir), false);
 });
 
 test('selected Codex reply triggers one ESP notification, deferred during recording', () => {
@@ -59,10 +67,27 @@ test('selected Codex reply triggers one ESP notification, deferred during record
   const sent = [];
   const send = (packet) => sent.push(packet);
   voice.recording = {};
-  voice.notifyCompletion(send);
+  voice.notifyAgentStatus(send);
   assert.deepEqual(sent, []);
   voice.recording = null;
-  voice.notifyCompletion(send);
-  voice.notifyCompletion(send);
+  voice.notifyAgentStatus(send);
+  voice.notifyAgentStatus(send);
   assert.deepEqual(sent, [{ t: 'status', s: 'done' }]);
+});
+
+test('only the selected working chat is shown and reconnect restores the indicator', () => {
+  const chats = [{ id: 'one', updatedAt: 10 }, { id: 'two', updatedAt: 5 }];
+  const voice = new ChatVoice({ chats: [{ agent: 'Codex', chats, isWorking: id => id === 'one' }],
+    log: () => {} });
+  const sent = [];
+  const send = packet => sent.push(packet.s);
+  voice.notifyAgentStatus(send);
+  voice.notifyAgentStatus(send);
+  voice.select('Codex:two');
+  voice.notifyAgentStatus(send);
+  voice.select('auto');
+  voice.notifyAgentStatus(send);
+  voice.reset();
+  voice.notifyAgentStatus(send);
+  assert.deepEqual(sent, ['working', 'idle', 'working', 'working']);
 });

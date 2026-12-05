@@ -36,6 +36,9 @@ smoke runs do not register automatically.
 App shortcuts for a Git checkout supply `--source-kit` and launch the installed Electron
 dependency with the checkout path. The login toggle manages only
 its own per-user registration. The packaged app uses its existing registration.
+Setup creates the `AI Companion App` starter and carries over any existing
+autostart setting. On macOS it keeps the LaunchAgent identifier so the
+renamed starter continues to use the same registration.
 
 The bridge reconnects through its existing Bluetooth-first transport. The
 operating system's Bluetooth device picker does not start this app or manage

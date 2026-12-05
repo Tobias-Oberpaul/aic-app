@@ -61,8 +61,8 @@ class Device extends EventEmitter {
     if (this.paused || this.opening) return;
     if (this.stream) {
       if (this.lastPongAt !== -Infinity && !this.update.busy()) {
-        try { this.voice.agent?.notifyCompletion((message) => this.send(message)); }
-        catch (e) { this.log(`reply notification: ${e.message}`); }
+        try { this.voice.agent?.notifyAgentStatus((message) => this.send(message)); }
+        catch (e) { this.log(`agent status: ${e.message}`); }
       }
       return;
     }

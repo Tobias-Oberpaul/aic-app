@@ -216,13 +216,16 @@ The adapter checks for the Codex executable and `codex queue` every 15 seconds,
 including after a failed startup probe. The app log records transitions in
 queue availability without logging chat contents.
 
-Queue acceptance is a handoff. For the selected local Codex chat, the bridge
-checks read-only turn metadata once per second while the device is connected.
-It sends the existing completion animation for a recent completed turn with
-a final reply. It deduplicates by chat and turn ID and skips recording and
-firmware transfers. Hooks that identify a locally monitored Codex chat defer
-to this check. A shared server or incompatible schema can still use the Stop
-hook.
+Queue acceptance is a handoff. While the device is connected, the bridge
+checks read-only turn metadata once per second for the selected local Codex
+chat, including turns started at the keyboard. The newest top-level turn
+must be in progress to show work on the ESP. The bridge renews that state
+every three seconds and clears it when the selected chat stops working or
+changes to an idle target. A recent completed turn with a final reply sends
+the completion animation once per chat and turn ID. Status is deferred
+during recording, delivery and firmware transfers. Hooks that identify a
+locally monitored Codex chat defer their Stop notification to this check.
+A shared server or incompatible schema can still use the Stop hook.
 
 [`codex-chat-voice.test.cjs`](codex-chat-voice.test.cjs) covers retry, reply
-selection and notification deduplication.
+selection, the working state, chat switching and notification deduplication.

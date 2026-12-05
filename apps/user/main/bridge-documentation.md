@@ -33,5 +33,6 @@ pong received in the previous 1.5 seconds, then pings again for fresh status.
 Stopping or restarting the bridge while Bluetooth discovery is pending prevents
 the old instance from claiming the device when discovery completes.
 
-The connected device receives Codex reply notifications through the existing
-`status: done` message. See [desktop speech and dispatch](voice-documentation.md).
+The bridge sends `agent_activity` for the working state of the selected
+local Codex chat and `status: done` when a reply completes. See
+[desktop speech and dispatch](voice-documentation.md).

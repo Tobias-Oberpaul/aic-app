@@ -1186,9 +1186,14 @@ static void rasterize(df_t *df, float blink)
     df->keep_out_n = 0;                 /* rebuilt by the face; no face = no zones */
     if (ft > 0.01f) {
         rasterize_face(df, blink, ft);
-        if (df->agent_done_ms) {
-            df_draw_text(df, "FERTIG", df->gw / 2, df_row(df, 0.61f), 1,
-                         (uint8_t)(ft * 255.0f));
+        if (df->mode == DF_MODE_IDLE && !df->req.count && !df->sing.active &&
+            !df->pairing_mode && !df->pairing_code && !df->update_progress && !df->level_left) {
+            const char *agent_label = df->agent_done_ms ? "FERTIG" :
+                                      df->agent_activity_ms ? "ARBEITET" : NULL;
+            if (agent_label) {
+                df_draw_text(df, agent_label, df->gw / 2, df_row(df, 0.61f), 1,
+                             (uint8_t)(ft * 255.0f));
+            }
         }
         if (df_battery_low(df) && df->mode == DF_MODE_IDLE && !df->req.count &&
             !df->pairing_mode && !df->pairing_code && !df->update_progress) {
@@ -1272,6 +1277,7 @@ static int pick_expression(const df_t *df)
     case DF_MODE_TALK:   return df->base_expr;
     case DF_MODE_IDLE:
     default:
+        if (df->agent_activity_ms) return DF_EXPR_THINKING;
         /* Just woken and not engaged yet: still sleepy, like in real life. */
         return (df->drowsy || df->idle_ms > sleepy_after(df)) ? DF_EXPR_SLEEPY : df->base_expr;
     }
@@ -1334,7 +1340,10 @@ void df_update(df_t *df, uint32_t dt_ms)
     }
     const float s = (float)dt_ms * 0.001f;
     df->now += dt_ms;
-    if (!df->touch.down && !df->menu.open && df->req.count == 0) {
+    df->agent_activity_ms = df->agent_activity_ms > dt_ms ? df->agent_activity_ms - dt_ms : 0;
+    if (df->agent_activity_ms) {
+        df->idle_ms = 0;
+    } else if (!df->touch.down && !df->menu.open && df->req.count == 0) {
         df->idle_ms += dt_ms;
     }
     if (df->mode == DF_MODE_IDLE && df->idle_ms > sleep_after(df)) {
@@ -1352,7 +1361,8 @@ void df_update(df_t *df, uint32_t dt_ms)
     df_sing_update(df, dt_ms);
     df_emotion_update(df, dt_ms);
 
-    if (!df->menu.open && df->req.count == 0 && !df->sing.active) {
+    if (!df->menu.open && df->req.count == 0 && !df->sing.active && df->mode != DF_MODE_LISTEN &&
+        !df->pairing_mode && !df->pairing_code && !df->update_progress) {
         df->agent_done_ms = df->agent_done_ms > dt_ms ? df->agent_done_ms - dt_ms : 0;
         if (df->agent_done_pending) {
             df->agent_done_pending = false;
