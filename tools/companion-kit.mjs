@@ -14,7 +14,7 @@ const valid = new Set(launch ? ['--launch', '--hidden', '--smoke'] : ['--autosta
 
 async function setup() {
   const npm = process.env.npm_execpath;
-  if (!npm) throw new Error('Run npm run kit:setup from the kit folder.');
+  if (!npm) throw new Error('Run npm run app:setup from the repository folder.');
   const runNpm = (cwd, ...args) => execFileSync(process.execPath, [npm, ...args], { cwd, stdio: 'inherit' });
   runNpm(root, 'ci', '--include=dev');
   runNpm(appDir, 'ci', '--include=dev');
@@ -42,12 +42,13 @@ async function setup() {
   const shortcut = await starter.createShortcut();
   const autostart = args.includes('--autostart') || (!args.includes('--no-autostart') && starter.status().openAtLogin);
   await starter.setOpenAtLogin(autostart);
-  console.log(`AI Companion Kit: ${shortcut}\nStart: npm run kit:launch`);
+  console.log(`AI Companion Kit: ${shortcut}\nStart: npm run app:launch`);
 }
 
 async function main() {
   if (args.some(arg => !valid.has(arg)) || (args.includes('--autostart') && args.includes('--no-autostart'))) {
-    throw new Error('Usage: npm run kit:setup -- [--autostart | --no-autostart] [--skip-whisper]');
+    throw new Error(launch ? 'Usage: npm run app:launch -- [--hidden] [--smoke]'
+      : 'Usage: npm run app:setup -- [--autostart | --no-autostart] [--skip-whisper]');
   }
   if (!(process.platform === 'win32' && process.arch === 'x64') &&
       !(process.platform === 'darwin' && ['arm64', 'x64'].includes(process.arch))) {

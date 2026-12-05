@@ -13,8 +13,8 @@ Ein Quellpaket für Windows x64 und macOS auf Intel oder Apple Silicon.
    ```sh
    git clone https://github.com/Tobias-Oberpaul/aic-app.git
    cd aic-app
-   npm run kit:setup
-   npm run kit:launch
+   npm run app:setup
+   npm run app:launch
    ```
 
    Das Setup installiert die Abhängigkeiten, baut die Oberfläche und richtet
@@ -25,19 +25,19 @@ Ein Quellpaket für Windows x64 und macOS auf Intel oder Apple Silicon.
    unter **Agents → Sprachbefehle**, sofern es fehlt. Der einmalige Download
    für large-v3 ist rund 3,1 GB groß. Die Transkription läuft lokal.
 
-Mit `npm run kit:setup -- --skip-whisper` kannst du die Oberfläche und Verbindung
+Mit `npm run app:setup -- --skip-whisper` kannst du die Oberfläche und Verbindung
 ohne Sprachlaufzeit einrichten. Ein späterer Setup-Lauf holt Whisper nach.
 
 ## Autostart und Updates
 
 Aktiviere **Beim Anmelden starten** unter **Einstellungen → Allgemein**. Das
-Setup unterstützt auch `npm run kit:setup -- --autostart`. Beim Anmelden startet
+Setup unterstützt auch `npm run app:setup -- --autostart`. Beim Anmelden startet
 die Bridge im Hintergrund. Das Starter-Icon öffnet die Oberfläche.
 Der Schalter entfernt die Anmeldung beim Deaktivieren wieder. Schalte bei einer
 vorherigen portablen Version deren Autostart aus, damit nur ein Host startet.
 
 Beende den Companion für ein Update über das Symbol im Infobereich oder in der
-Menüleiste. Führe dann `git pull --ff-only` und `npm run kit:setup` erneut aus.
+Menüleiste. Führe dann `git pull --ff-only` und `npm run app:setup` erneut aus.
 Wenn du den Ordner verschiebst, wiederhole das
 Setup am neuen Ort. App-Einstellungen und das heruntergeladene Modell liegen im
 Nutzerprofil. Die App prüft verfügbare Firmware weiterhin unter **Updates**.
