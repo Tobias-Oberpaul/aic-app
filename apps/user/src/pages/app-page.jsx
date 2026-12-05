@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button } from '@ui/components/ui/button';
 import { SelectRow, SwitchRow } from '@ui/components/fields';
-import { LANGUAGES, loadPref, savePref, useI18n } from '../i18n.jsx';
+import { loadPref, savePref, useI18n } from '../i18n.jsx';
 import { Disclosure, Fact, Group, Message, PageTitle } from '../layout.jsx';
 import { CompanionUpdates } from './updates.jsx';
 import { ConnectionGroup, DeviceReset, DeviceSettings } from './device.jsx';
@@ -22,7 +22,7 @@ function applyTheme(theme) {
 }
 
 export function SettingsPage({ state, setPage }) {
-  const { t, lang, system, following, setLang } = useI18n();
+  const { t } = useI18n();
   const [info, setInfo] = useState(null);
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState(false);
@@ -35,7 +35,6 @@ export function SettingsPage({ state, setPage }) {
     mq.addEventListener('change', follow);
     return () => mq.removeEventListener('change', follow);
   }, [theme]);
-  const systemLabel = LANGUAGES.find((l) => l.code === system)?.label ?? system;
   const changeLogin = async (on) => {
     setLoginBusy(true);
     setLoginError(false);
@@ -66,9 +65,6 @@ export function SettingsPage({ state, setPage }) {
                    onChange={changeLogin} />
         {info?.loginApprovalNeeded && <Message>{t('app.loginApproval')}</Message>}
         {loginError && <Message tone="error">{t('app.loginFailed')}</Message>}
-        <SelectRow label={t('app.language')} value={following ? 'system' : lang}
-                   options={[['system', t('app.languageSystem', { lang: systemLabel })], ...LANGUAGES.map((l) => [l.code, l.label])]}
-                   onChange={(v) => setLang(v === 'system' ? null : v)} />
         <SelectRow label={t('app.theme')} value={theme}
                    options={['system', 'light', 'dark'].map((x) => [x, t(`theme.${x}`)])}
                    onChange={(x) => { setTheme(x); savePref('theme', x); }} />

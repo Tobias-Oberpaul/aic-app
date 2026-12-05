@@ -8,7 +8,7 @@
 - [`app.jsx`](app.jsx) — Page selection and event wiring.
 - [`layout.jsx`](layout.jsx) — Navigation and shared page layout.
 - [`state.js`](state.js) — Renderer bridge state.
-- [`i18n.jsx`](i18n.jsx) — Desktop locale provider.
+- [`i18n.jsx`](i18n.jsx) — English desktop strings and local preferences.
 - [`styles.css`](styles.css) — Desktop-specific styles.
 
 ## How it fits together

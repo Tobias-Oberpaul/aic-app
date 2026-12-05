@@ -106,23 +106,17 @@ function updateTray() {
   const pending = h?.connected ? h.pending ?? 0 : 0;
   tray.setImage(icon(!!h?.connected));
   if (process.platform === 'darwin') tray.setTitle(pending ? String(pending) : '');
-  const t = TRAY_TEXT[app.getLocale().startsWith('de') ? 'de' : 'en'];
-  const status = !h ? t.noBridge : h.connected ? (pending ? t.pending(pending) : t.connected) : t.disconnected;
+  const status = !h ? 'Bridge not running' : h.connected
+    ? (pending ? `${pending} request${pending === 1 ? '' : 's'} waiting` : 'Connected')
+    : 'Not connected';
   tray.setToolTip(`AI Companion: ${status}`);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: status, enabled: false },
     { type: 'separator' },
-    { label: t.open, click: showWindow },
-    { label: t.quit, click: () => { quitting = true; app.quit(); } },
+    { label: 'Open AI Companion', click: showWindow },
+    { label: 'Quit', click: () => { quitting = true; app.quit(); } },
   ]));
 }
-// Tray menu text follows the system language (the window has its own choice).
-const TRAY_TEXT = {
-  en: { connected: 'Connected', disconnected: 'Not connected', noBridge: 'Bridge not running',
-        pending: (n) => `${n} request${n === 1 ? '' : 's'} waiting`, open: 'Open AI Companion', quit: 'Quit' },
-  de: { connected: 'Verbunden', disconnected: 'Nicht verbunden', noBridge: 'Bridge läuft nicht',
-        pending: (n) => `${n} ${n === 1 ? 'Anfrage wartet' : 'Anfragen warten'}`, open: 'AI Companion öffnen', quit: 'Beenden' },
-};
 
 // ---- bridge -------------------------------------------------------------------
 
@@ -462,7 +456,6 @@ function registerIpc() {
   handle('aic:getApp', () => ({
     version: app.getVersion(),
     platform: process.platform,
-    languages: app.getPreferredSystemLanguages(),
     ...startup.status(),
     logs: logs.slice(-80),
   }));

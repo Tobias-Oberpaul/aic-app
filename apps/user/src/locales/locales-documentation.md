@@ -4,9 +4,9 @@
 
 ## Contents
 
-- [`de.json`](de.json) — German strings.
 - [`en.json`](en.json) — English strings.
 
 ## How it fits together
 
-Keep keys synchronized between the locale files and the current renderer controls.
+The desktop app always uses English, including on systems configured for a
+different language. Keep the catalog synchronized with the renderer controls.

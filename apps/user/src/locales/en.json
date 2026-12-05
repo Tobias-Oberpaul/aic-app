@@ -131,8 +131,6 @@
   "app.login": "Start at login",
   "app.loginApproval": "Allow AI Companion under Login Items in macOS System Settings.",
   "app.loginFailed": "Could not change startup. See the app log for details.",
-  "app.language": "Language",
-  "app.languageSystem": "System ({lang})",
   "app.theme": "Appearance",
   "theme.system": "System",
   "theme.light": "Light",

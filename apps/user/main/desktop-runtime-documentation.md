@@ -16,6 +16,8 @@
 
 ## How it fits together
 
+The app's window and tray use English independent of the system language.
+
 Keep renderer access mediated by preload. On first start, the packaged Windows
 portable app copies its launcher to `%LOCALAPPDATA%/AI Companion/AI-Companion-Portable.exe`
 and registers a per-user Startup shortcut to that copy. After confirmation,
