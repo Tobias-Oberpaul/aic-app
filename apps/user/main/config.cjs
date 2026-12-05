@@ -79,7 +79,6 @@ function detect(project = '') {
     ]),
     claudeExecutable: first([which(`claude${exe}`), path.join(home, '.local', 'bin', `claude${exe}`)]),
     whisperCli: first([
-      app.isPackaged && path.join(process.resourcesPath, 'whisper', `whisper-cli${exe}`),
       ...roots.map((r) => path.join(r, `tools/companion/.local/kit-whisper/whisper-cli${exe}`)),
       ...roots.map((r) => path.join(r, `tools/companion/.local/whisper.cpp/build/bin/whisper-cli${exe}`)),
       ...roots.map((r) => path.join(r, `tools/companion/.local/Release/whisper-cli${exe}`)),
@@ -92,7 +91,7 @@ function detect(project = '') {
       ...models(path.join(data, 'models')),
     ]),
     // development: the repository itself, like `bridge.py --kiro-voice-cwd .`
-    kiroCwd: !app.isPackaged && isDir(path.join(repo, '.kiro')) ? repo : null,
+    kiroCwd: isDir(path.join(repo, '.kiro')) ? repo : null,
   };
 }
 

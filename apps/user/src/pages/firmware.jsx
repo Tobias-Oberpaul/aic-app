@@ -18,8 +18,7 @@ export function FirmwareControls({ state }) {
   const u = h?.update ?? { state: 'idle' };
   const running = u.state === 'running';
   const ours = state.bridge.kind === 'app';
-  const appInstalling = state.appInstall === 'downloading' || state.appInstall === 'restarting';
-  const ready = !!h?.connected && ours && !running && !state.firmwareDownload && !appInstalling;
+  const ready = !!h?.connected && ours && !running && !state.firmwareDownload;
   const bluetooth = h?.port?.startsWith('BLE:');
   const via = t(bluetooth ? 'home.bluetooth' : 'home.usb');
 
@@ -31,7 +30,7 @@ export function FirmwareControls({ state }) {
   const start = async () => {
     const img = image;
     setImage(null);
-    const r = await (img.version ? window.aic.installFirmwareUpdate(img.version, img.source) : window.aic.updateFirmware(img.file))
+    const r = await (img.version ? window.aic.installFirmwareUpdate(img.version) : window.aic.updateFirmware(img.file))
       .catch((e) => ({ ok: false, error: e.message }));
     if (r.ok === false) setError(r.error);
   };
@@ -41,11 +40,11 @@ export function FirmwareControls({ state }) {
       {!ours && h && <Message>{t('fw.externalBridge')}</Message>}
       {state.firmwareUpdate && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span>{t(state.firmwareUpdateSource === 'bundled' ? 'fw.bundledAvailable' : 'updates.firmwareAvailable',
+          <span>{t('updates.firmwareAvailable',
                    { version: state.firmwareUpdate })}</span>
           <Button size="sm" disabled={!ready} onClick={() => {
             setError(null);
-            setImage({ version: state.firmwareUpdate, source: state.firmwareUpdateSource ?? null });
+            setImage({ version: state.firmwareUpdate });
           }}>{t('updates.install')}</Button>
         </div>
       )}
@@ -74,7 +73,7 @@ export function FirmwareControls({ state }) {
             <DialogTitle>{t('fw.confirmTitle')}</DialogTitle>
             <DialogDescription>
               {image?.version
-                ? t(image.source === 'bundled' ? 'fw.bundledConfirm' : 'updates.firmwareConfirm', { version: image.version, via })
+                ? t('updates.firmwareConfirm', { version: image.version, via })
                 : t('fw.confirmText', { name: image?.name ?? '', size: image ? mb(image.size) : '', via,
                                         date: image ? new Date(image.modified).toLocaleString() : '' })}
             </DialogDescription>
@@ -82,8 +81,7 @@ export function FirmwareControls({ state }) {
           {bluetooth && <p className="text-sm text-muted-foreground">{t('fw.bluetoothAudio')}</p>}
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setImage(null)}>{t('common.cancel')}</Button>
-            <Button disabled={!ready || (!!image?.version && (image.version !== state.firmwareUpdate ||
-              image.source !== (state.firmwareUpdateSource ?? null)))} onClick={start}>{t('fw.start')}</Button>
+            <Button disabled={!ready || (!!image?.version && image.version !== state.firmwareUpdate)} onClick={start}>{t('fw.start')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

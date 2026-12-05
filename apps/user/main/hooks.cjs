@@ -11,9 +11,7 @@ const { app } = require('electron');
 const KIRO_HOOK = path.join(os.homedir(), '.kiro', 'hooks', 'ai-companion.json');
 // Same folder as `tools/fw.sh service|hooks install` on macOS.
 const dataDir = () => path.join(app.getPath('appData'), 'ai-companion');
-const sourceDir = () => (app.isPackaged
-  ? path.join(__dirname, '../dist/companion')
-  : path.resolve(__dirname, '../../../tools/companion'));
+const sourceDir = () => path.resolve(__dirname, '../../../tools/companion');
 
 const SCOPES = ['risky', 'all', 'off'];
 // tool names that may change files or run commands (PreToolUse matcher, as in fw.sh)

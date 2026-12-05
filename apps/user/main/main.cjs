@@ -4,7 +4,7 @@
 //   LaunchAgent service), otherwise starts the built-in one (bridge.cjs).
 // - Tray: connection state and the number of open agent requests.
 // - IPC: the renderer (sandboxed, no Node) reaches the bridge only through here.
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, nativeTheme, dialog, shell } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, nativeTheme, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const os = require('node:os');
@@ -14,42 +14,28 @@ const hooks = require('./hooks.cjs');
 const config = require('./config.cjs');
 const voice = require('./voice.cjs');
 const transports = require('./transports.cjs');
-const { createStartup } = require('./startup.cjs');
 const { createKitLauncher } = require('./kit-launcher.cjs');
 const { downloadModel } = require('./whisper-model.cjs');
 const releases = require('./releases.cjs');
-const { stagePortableUpdate } = require('./portable-update.cjs');
 
 const SMOKE = process.argv.includes('--smoke');
-const SOURCE_KIT = !app.isPackaged && process.argv.includes('--source-kit');
-// The portable launcher extracts Electron to a temporary directory.
-const portableLauncher = process.platform === 'win32' ? process.env.PORTABLE_EXECUTABLE_FILE : undefined;
-const startup = SOURCE_KIT
-  ? createKitLauncher({ appDir: path.resolve(__dirname, '..'), electron: process.execPath })
-  : createStartup({
-  app, shell, platform: process.platform, portableLauncher,
-  localAppData: process.env.LOCALAPPDATA,
-  macBundle: process.platform === 'darwin' ? path.resolve(process.resourcesPath, '../..') : null,
-});
+const startup = createKitLauncher({ appDir: path.resolve(__dirname, '..'), electron: process.execPath });
 const argValue = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const INDEX = path.join(__dirname, '..', 'dist', 'index.html');
 // Front silhouette of the companion (packages/brand, enclosure/tools/brand_icon.py).
-const APP_ICON = app.isPackaged
-  ? path.join(process.resourcesPath, 'brand', 'icon-1024.png')
-  : path.resolve(__dirname, '../../../packages/brand/icon-1024.png');
+const APP_ICON = path.resolve(__dirname, '../../../packages/brand/icon-1024.png');
 
 let win = null;
 let tray = null;
 let own = null;                 // built-in bridge while it runs
 let starting = false;
 let quitting = false;
+let exitCode = 0;
 let modelDownload = null;
 let release = null;
 let releaseCheck = null;
 let releaseTimer = null;
 let firmwareDownload = false;
-let bundledFirmware = null;
-let stagedAppUpdate = null;
 const logs = [];
 const state = {
   bridge: { kind: 'none', error: null },     // app | external | none | error
@@ -59,8 +45,6 @@ const state = {
   settingsBlocked: null,                     // null | 'bridge' (bridge has no /v1/settings)
   whisperDownload: null,
   releaseStatus: 'idle',
-  appInstall: 'idle',
-  appReadyVersion: null,
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -124,23 +108,14 @@ function push() {
   updateTray();
   if (win && !win.isDestroyed()) win.webContents.send('aic:state', publicState());
 }
-function getAppUpdate() {
-  if (SOURCE_KIT) return null;
-  const offer = releases.appUpdate(release, app.getVersion(), process.platform, process.arch);
-  if (process.platform === 'win32' && (!app.isPackaged || !portableLauncher || !offer?.sha256)) return null;
-  return offer;
-}
-const appInstalling = () => state.appInstall === 'downloading' || state.appInstall === 'restarting';
 function getFirmwareUpdate(health = state.health) {
   if (state.bridge.kind !== 'app') return null;
-  return releases.firmwareUpdate(release, health) || releases.testFirmwareUpdate(bundledFirmware?.version, health);
+  return releases.firmwareUpdate(release, health);
 }
 const publicState = () => ({
   ...state,
   logs: undefined,
-  appUpdate: getAppUpdate()?.version ?? null,
   firmwareUpdate: getFirmwareUpdate()?.version ?? null,
-  firmwareUpdateSource: getFirmwareUpdate()?.source ?? null,
   firmwareDownload,
 });
 
@@ -161,21 +136,21 @@ function refreshRelease() {
   return releaseCheck;
 }
 
-async function installOfferedFirmware(version, source) {
+async function installOfferedFirmware(version) {
   const offer = getFirmwareUpdate();
   const dev = own?.dev;
   const stream = dev?.stream;
-  if (!offer || version !== offer.version || (offer.source ?? null) !== source ||
-      !stream || firmwareDownload || appInstalling() || dev.update.busy()) {
+  if (!offer || version !== offer.version ||
+      !stream || firmwareDownload || dev.update.busy()) {
     return { ok: false, error: 'Firmware update no longer available' };
   }
   firmwareDownload = true;
   push();
   try {
-    const image = offer.source === 'bundled' ? bundledFirmware.image : await releases.downloadFirmware(offer);
+    const image = await releases.downloadFirmware(offer);
     const current = getFirmwareUpdate({ ...dev.info, connected: true });
     if (quitting || own?.dev !== dev || dev.stream !== stream ||
-        current?.version !== offer.version || current.source !== offer.source ||
+        current?.version !== offer.version ||
         dev.update.busy()) {
       return { ok: false, error: 'Companion or release changed during download' };
     }
@@ -338,12 +313,18 @@ function createWindow() {
     if (!atLogin || SMOKE) win.show();
     else app.dock?.hide();
   });
-  if (SMOKE) win.webContents.once('did-finish-load', smokeTest);
+  if (SMOKE) win.webContents.once('did-finish-load', () => {
+    smokeTest().catch((error) => {
+      console.error(error);
+      exitCode = 1;
+      app.quit();
+    });
+  });
 }
 
 function showWindow() {
   if (!win) createWindow();
-  app.dock?.show().then(() => { if (!app.isPackaged) app.dock.setIcon(APP_ICON); }).catch(() => {});
+  app.dock?.show().then(() => app.dock.setIcon(APP_ICON)).catch(() => {});
   win.show();
   win.focus();
 }
@@ -355,10 +336,11 @@ async function smokeTest() {
   const image = await win.webContents.capturePage();
   await fs.writeFile(out, image.toPNG());
   const report = await win.webContents.executeJavaScript(
-    'JSON.stringify({ href: location.hash, title: document.title, lang: document.documentElement.lang, text: document.body.innerText.slice(0, 1500), errors: window.__errors || [] })');
+    '({ href: location.hash, title: document.title, lang: document.documentElement.lang, text: document.body.innerText.slice(0, 1500), errors: window.__errors || [] })');
+  if (report.errors.length || !report.text.trim() || !report.href) exitCode = 1;
   console.log(`[smoke] screenshot ${out}`);
   console.log(`[smoke] state ${JSON.stringify(publicState())}`);
-  console.log(`[smoke] page ${report}`);
+  console.log(`[smoke] page ${JSON.stringify(report)}`);
   quitting = true;
   if (process.env.AIC_TRACE) console.log('[quit] smoke quit');
   app.quit();
@@ -382,55 +364,6 @@ const bridgeResult = (r) => (r.status === 200 && r.json ? r.json : { ok: false, 
 function registerIpc() {
   handle('aic:getState', () => publicState());
   handle('aic:checkReleases', refreshRelease);
-  handle('aic:applyAppUpdate', async (version) => {
-    const offer = getAppUpdate();
-    if (!offer || version !== offer.version || stagedAppUpdate || appInstalling() || firmwareDownload ||
-        own?.dev.update.busy() || state.health?.update?.state === 'running') return { ok: false };
-    if (process.platform === 'darwin') {
-      await shell.openExternal(offer.url);
-      return { ok: true };
-    }
-    state.appInstall = 'downloading';
-    push();
-    try {
-      const staged = await stagePortableUpdate({ offer, launcher: portableLauncher, permanentLauncher: startup.permanentLauncher,
-        userData: app.getPath('userData') });
-      if (quitting) {
-        await staged.dispose();
-        return { ok: false };
-      }
-      stagedAppUpdate = staged;
-      state.appReadyVersion = version;
-      state.appInstall = 'ready';
-      push();
-      return { ok: true };
-    } catch (error) {
-      log(`app update: ${error.message}`);
-      state.appInstall = 'error';
-      if (!quitting) push();
-      return { ok: false };
-    }
-  });
-  handle('aic:restartForAppUpdate', async (version) => {
-    if (!stagedAppUpdate || version !== state.appReadyVersion || appInstalling() || firmwareDownload ||
-        own?.dev.update.busy() || state.health?.update?.state === 'running') return { ok: false };
-    const staged = stagedAppUpdate;
-    stagedAppUpdate = null;
-    state.appInstall = 'restarting';
-    push();
-    try {
-      await staged.start();
-      state.appReadyVersion = null;
-      setImmediate(() => app.quit());
-      return { ok: true };
-    } catch (error) {
-      state.appReadyVersion = null;
-      log(`app update: ${error.message}`);
-      state.appInstall = 'error';
-      if (!quitting) push();
-      return { ok: false };
-    }
-  });
   handle('aic:installFirmwareUpdate', installOfferedFirmware);
   handle('aic:setSettings', async (payload) => {
     const body = {};
@@ -502,10 +435,8 @@ function registerIpc() {
   });
   // Firmware update without a cable: pick the image, the bridge sends it (firmware-update.cjs).
   handle('aic:pickFirmware', async () => {
-    const build = path.resolve(__dirname, '../../../firmware/build');
     const r = await dialog.showOpenDialog(win, {
       title: 'Firmware', properties: ['openFile'], filters: [{ name: 'Firmware', extensions: ['bin'] }],
-      defaultPath: !app.isPackaged ? path.join(build, 'ai_companion.bin') : undefined,
     });
     if (r.canceled) return null;
     const file = r.filePaths[0];
@@ -513,7 +444,6 @@ function registerIpc() {
     return stat ? { file, name: path.basename(file), size: stat.size, modified: stat.mtimeMs } : null;
   });
   handle('aic:updateFirmware', async (file) => {
-    if (appInstalling()) return { ok: false, error: 'App update running' };
     if (typeof file !== 'string' || !file.endsWith('.bin')) return { ok: false, error: 'not a .bin file' };
     return bridgeResult(await client.post('/v1/firmware', { file }, 15_000));
   });
@@ -540,26 +470,8 @@ if (!SMOKE && !app.requestSingleInstanceLock()) {
     if (!argv.includes('--hidden')) showWindow();
   });
   app.whenReady().then(async () => {
-    if (app.isPackaged && process.platform === 'win32') {
-      const image = await fs.readFile(path.join(__dirname, '../dist/companion/test-firmware.bin'))
-        .catch((error) => { if (error.code !== 'ENOENT') log(`test firmware: ${error.message}`); });
-      if (image) {
-        try {
-          const version = releases.imageVersion(image);
-          if (version === app.getVersion()) bundledFirmware = { image, version };
-        } catch (error) { log(`test firmware: ${error.message}`); }
-      }
-    }
-    if (!SMOKE) {
-      await startup.initialize().catch((error) => log(`start at login: ${error.message}`));
-      const updateError = await fs.readFile(path.join(app.getPath('userData'), 'portable-update-error.txt'), 'utf8').catch(() => null);
-      if (updateError) {
-        state.appInstall = 'error';
-        log(`app update: ${updateError}`);
-      }
-    }
     registerIpc();
-    if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(APP_ICON);   // dev: no bundle icon yet
+    if (process.platform === 'darwin') app.dock?.setIcon(APP_ICON);
     if (!SMOKE) {
       tray = new Tray(icon(false));
       tray.on('click', () => { if (process.platform !== 'darwin') showWindow(); });
@@ -568,7 +480,7 @@ if (!SMOKE && !app.requestSingleInstanceLock()) {
     createWindow();
     healthLoop();
     settingsLoop();
-    if ((app.isPackaged || SOURCE_KIT) && !SMOKE) {
+    if (!SMOKE) {
       refreshRelease();
       releaseTimer = setInterval(refreshRelease, 4 * 60 * 60 * 1000);
     }
@@ -586,12 +498,11 @@ if (!SMOKE && !app.requestSingleInstanceLock()) {
     if (process.env.AIC_TRACE) console.log('[quit] will-quit');
     e.preventDefault();
     const bridgeStopped = own ? own.stop() : Promise.resolve();
-    const updateDiscarded = stagedAppUpdate?.dispose();
     own = null;
-    Promise.race([Promise.allSettled([bridgeStopped, updateDiscarded]), sleep(1500)]).finally(() => {
+    Promise.race([Promise.allSettled([bridgeStopped]), sleep(1500)]).finally(() => {
       transports.shutdownBluetooth();
       if (process.env.AIC_TRACE) console.log('[quit] exit');
-      app.exit(0);
+      app.exit(exitCode);
     });
   });
 }

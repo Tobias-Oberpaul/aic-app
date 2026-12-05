@@ -12,7 +12,6 @@ sends the transcript as a Claude channel event on its existing MCP connection.
 1. Configure a Claude Code MCP server named `ai-companion` with `node` as its
    stdio command and the absolute path to `claude-channel.mjs` as its argument.
    The script is in this repository and in the Windows and macOS app resources.
-   Use the repository or another stable copy with the portable Windows EXE.
 2. Set `AIC_CLAUDE_CHANNEL_PORT` to an unused loopback port and
    `AIC_CLAUDE_CHANNEL_TOKEN` to a random secret of at least 24 characters in
    the server environment. Optionally set `AIC_CLAUDE_CHANNEL_NAME` to the label

@@ -8,7 +8,7 @@ import { ConnectionBadge } from './layout.jsx';
 import { HomePage } from './pages/home.jsx';
 import { AgentsPage } from './pages/agents.jsx';
 import { SettingsPage } from './pages/app-page.jsx';
-import { AppRestartPrompt, UpdateNotice } from './pages/updates.jsx';
+import { UpdateNotice } from './pages/updates.jsx';
 import { BatteryWarning } from './pages/battery.jsx';
 
 const PAGES = [
@@ -64,7 +64,6 @@ export function App() {
       <main ref={content} className="app-content">
         <div className="mx-auto grid min-w-0 max-w-2xl gap-5 px-5 py-5 sm:px-7 sm:py-6">
           <UpdateNotice state={state} page={page} setPage={setPage} />
-          <AppRestartPrompt state={state} />
           {page !== 'settings' && <BatteryWarning state={state} />}
           <Page state={state} setPage={setPage} />
         </div>

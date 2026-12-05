@@ -65,21 +65,10 @@ and give the User App a comma-separated AIC_KIRO_ACP_PORTS value.
 
 ### Windows and macOS
 
-Both distributions include the ACP proxy. Use the same editor command on both
-platforms with three separate argument values: the Node executable as the
-command, then the proxy path and the Kiro CLI executable path as arguments.
-This preserves paths with spaces. Use Node 22 or later.
-
-- Windows portable: use the stable repository copy at
-  `tools/companion/kiro-acp-proxy.mjs`, or copy the proxy from
-  `apps/user/release/win-unpacked/resources/companion/kiro-acp-proxy.mjs`
-  to a permanent location before configuring the editor. The portable EXE's
-  resources directory is extracted temporarily.
-- macOS: use
-  `/Applications/AI Companion.app/Contents/Resources/companion/kiro-acp-proxy.mjs`
-  if installed system-wide. When installed for your user, use the matching
-  path under `~/Applications`. Use the absolute Node and Kiro CLI paths in
-  the editor configuration so it does not depend on the terminal's PATH.
+Use the ACP proxy at `tools/companion/kiro-acp-proxy.mjs` in your App checkout.
+Configure the editor with the absolute Node executable as the command and pass
+the absolute proxy path and Kiro CLI path as separate arguments. This also works
+for paths with spaces. Use Node 22 or later.
 
 Launch Companion and the editor with the same proxy port and token in their
 environment. When launching an app directly, pass those variables to its
@@ -165,13 +154,9 @@ two subsequent requests. All four transcripts matched the source sentence.
 This compares the installed builds and one clip. Real ESP recordings still
 need their own latency and accuracy checks.
 
-The local portable Windows app uses a whisperCli override pointing to the
-CUDA build in the ignored tools/companion/.local directory. Clearing the
-override restores runtime discovery. The model override still points to
-ggml-large-v3.bin. The model stays loaded. On this run the server was primed
-manually with a local synthetic WAV after restart. The current portable EXE
-bundles the CPU runtime. The optional CUDA runtime still uses the explicit
-override.
+The Windows setup provisions the CPU runtime. For CUDA testing, set the
+`whisperCli` override to the CUDA build. Clearing the override restores runtime
+discovery. The app can reuse the downloaded large-v3 model.
 
 The Windows agent voice path now automatically primes a detected CUDA runtime
 at startup using three seconds of generated silence. The result is discarded

@@ -8,7 +8,7 @@ vendor/
 preview/.build/
 node_modules/
 
-# User app (Electron) build output and installers
+# Desktop renderer and legacy local builds
 apps/user/dist/
 apps/user/release/
 

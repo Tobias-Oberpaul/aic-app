@@ -15,7 +15,7 @@ can suppress duplicate completion signals when it monitors that session itself.
 
 The desktop build bundles `hook.py` and the default policy in its app archive.
 Setup copies the script into the user's app-data directory, where it stays
-available after closing a portable instance. On Windows the installer checks
+available after closing the App. On Windows the installer checks
 the active ESP-IDF environment, Python on PATH, the Python launcher and the
 standard Espressif installation path. On macOS it checks Python on PATH and
 the usual Homebrew locations. Each generated hook uses the detected absolute

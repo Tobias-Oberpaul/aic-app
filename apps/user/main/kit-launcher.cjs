@@ -112,7 +112,7 @@ function createKitLauncher({ appDir, electron, platform = process.platform, home
     return status().openAtLogin;
   }
 
-  return { createShortcut, status, setOpenAtLogin, initialize: async () => {} };
+  return { createShortcut, status, setOpenAtLogin };
 }
 
 module.exports = { createKitLauncher };

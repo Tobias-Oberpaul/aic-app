@@ -21,7 +21,7 @@ async function setup() {
   runNpm(appDir, 'run', 'build');
 
   if (!args.includes('--skip-whisper')) {
-    const { provisionWhisper, version } = requireUser('./pack-whisper.cjs');
+    const { provisionWhisper, version } = requireUser('./provision-whisper.cjs');
     const destination = path.join(root, 'tools/companion/.local/kit-whisper');
     const stamp = path.join(destination, '.version');
     const expected = `${version} ${process.platform} ${process.arch}`;

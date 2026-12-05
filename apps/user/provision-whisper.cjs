@@ -4,7 +4,6 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const { Arch } = require('electron-builder');
 
 const version = 'v1.8.7';
 const revision = '48f628a84833905ee4a0658ee6d4a5c915ce1997';
@@ -77,13 +76,4 @@ async function provisionWhisper({ platform, architecture, destination }) {
   }
 }
 
-module.exports = async ({ appOutDir, arch, electronPlatformName: platform, packager }) => {
-  if (platform !== 'win32' && platform !== 'darwin') return;
-  if (platform === 'darwin' && arch === Arch.universal) return;
-  const resources = platform === 'darwin'
-    ? path.join(appOutDir, `${packager.appInfo.productFilename}.app`, 'Contents', 'Resources')
-    : path.join(appOutDir, 'resources');
-  await provisionWhisper({ platform, architecture: Arch[arch], destination: path.join(resources, 'whisper') });
-};
-module.exports.provisionWhisper = provisionWhisper;
-module.exports.version = version;
+module.exports = { provisionWhisper, version };

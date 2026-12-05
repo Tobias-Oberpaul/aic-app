@@ -1,0 +1,22 @@
+name: Check Companion App
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  source-app:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm run app:setup -- --skip-whisper
+      - run: node --test "apps/user/main/*.test.cjs"
+      - run: npm run app:launch -- --smoke

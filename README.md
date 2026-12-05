@@ -1,45 +1,44 @@
 # AI Companion App
 
-Die Desktop-App aus Git für Windows x64 und macOS auf Intel oder Apple Silicon.
+The desktop app for Windows x64 and macOS on Intel or Apple Silicon.
 
-## Einrichten
+## Setup
 
-1. Installiere Node.js 24 LTS. Für den Git-Checkout brauchst du zusätzlich Git.
-   Unter macOS benötigt der lokale Whisper-Build CMake und die Xcode Command
-   Line Tools. Unter Windows benötigt Whisper bei Bedarf die Microsoft Visual
-   C++ Redistributable für x64.
-2. Öffne ein Terminal im Ordner, in dem die App liegen soll, und führe aus:
+Install Git and Node.js 24 LTS. On macOS, the local Whisper build also needs
+CMake and the Xcode Command Line Tools. On Windows, Whisper may need the
+Microsoft Visual C++ Redistributable for x64.
 
-   ```sh
-   git clone https://github.com/Tobias-Oberpaul/aic-app.git
-   cd aic-app
-   npm run app:setup
-   npm run app:launch
-   ```
+```sh
+git clone https://github.com/Tobias-Oberpaul/aic-app.git
+cd aic-app
+npm run app:setup
+npm run app:launch
+```
 
-   Das Setup installiert die Abhängigkeiten, baut die Oberfläche und richtet
-   die lokale Whisper-Laufzeit ein. Danach kannst du **AI Companion App** auch
-   über die Desktop-Verknüpfung unter Windows oder deinen Ordner **Programme**
-   unter macOS starten.
-3. Verbinde den ESP über Bluetooth oder USB. Für Sprachprompts lade das Modell
-   unter **Agents → Sprachbefehle**, sofern es fehlt. Der einmalige Download
-   für large-v3 ist rund 3,1 GB groß. Die Transkription läuft lokal.
+Setup installs the dependencies, builds the interface, provisions the local
+Whisper runtime and creates the **AI Companion App** starter. Find it on the
+Windows desktop or in your **Applications** folder on macOS.
 
-Mit `npm run app:setup -- --skip-whisper` kannst du die Oberfläche und Verbindung
-ohne Sprachlaufzeit einrichten. Ein späterer Setup-Lauf holt Whisper nach.
+Connect the Companion over Bluetooth or USB. For voice prompts, download the
+large-v3 model in the App. The one-time download is about 3.1 GB. Transcription
+runs locally. To try the interface and connection first, run
+`npm run app:setup -- --skip-whisper`. Run the full setup later to add Whisper.
 
-## Autostart und Updates
+## Autostart and updates
 
-Aktiviere **Beim Anmelden starten** unter **Einstellungen → Allgemein**. Das
-Setup unterstützt auch `npm run app:setup -- --autostart`. Beim Anmelden startet
-die Bridge im Hintergrund. Das Starter-Icon öffnet die Oberfläche.
-Der Schalter entfernt die Anmeldung beim Deaktivieren wieder. Schalte bei einer
-vorherigen portablen Version deren Autostart aus, damit nur ein Host startet.
+Enable **Start at login** in Settings or run `npm run app:setup -- --autostart`.
+The bridge starts in the background when you sign in. Use the starter to show
+the App. If you previously used the portable Windows release, turn off its
+autostart to avoid launching both versions.
 
-Beende den Companion für ein Update über das Symbol im Infobereich oder in der
-Menüleiste. Führe dann `git pull --ff-only` und `npm run app:setup` erneut aus.
-Das Setup übernimmt beim Wechsel zum neuen App-Namen den Starter und die
-vorhandene Autostart-Einstellung.
-Wenn du den Ordner verschiebst, wiederhole das
-Setup am neuen Ort. App-Einstellungen und das heruntergeladene Modell liegen im
-Nutzerprofil. Die App prüft verfügbare Firmware weiterhin unter **Updates**.
+To update the App, quit it from the tray or menu bar, run `git pull --ff-only`,
+then run `npm run app:setup`. Repeat setup if you move the checkout. The settings
+and downloaded model stay in your user profile. Check for device firmware in
+**Settings → Updates**.
+
+## Development
+
+- [Desktop source and device profile](apps/user/README.md)
+- [Agent hooks and local bridge tools](tools/companion/README.md)
+- [Windows and macOS CI](.github/workflows/README.md)
+- [Firmware and Creator sources](https://github.com/Tobias-Oberpaul/ai-companion)
