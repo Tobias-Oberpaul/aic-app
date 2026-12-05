@@ -1,0 +1,75 @@
+{
+  "name": "ai-companion-app",
+  "productName": "AI Companion",
+  "version": "0.1.2",
+  "description": "Connects the AI Companion to your agents and changes its settings.",
+  "private": true,
+  "main": "main/main.cjs",
+  "author": "Tobias Oberpaul",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "smoke": "node build.mjs && electron . --smoke",
+    "dist": "node build.mjs && electron-builder --publish never",
+    "install-mac": "node build.mjs && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --dir --publish never && ditto \"release/mac-$(uname -m)/AI Companion.app\" \"$HOME/Applications/AI Companion.app\"",
+    "dist:portable": "node build.mjs && electron-builder --publish never --win portable --x64 --config.npmRebuild=false --config.artifactName=AI-Companion-Portable.exe"
+  },
+  "dependencies": {
+    "@stoprocent/noble": "2.8.0",
+    "serialport": "13.0.0"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "afterPack": "./pack-whisper.cjs",
+    "appId": "dev.ai-companion.app",
+    "productName": "AI Companion",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main/**/*.cjs",
+      "main/update-portable.ps1",
+      "!main/**/*.test.cjs",
+      "dist/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../../packages/brand/icon-1024.png",
+        "to": "brand/icon-1024.png"
+      },
+      {
+        "from": "../../tools/companion/kiro-acp-proxy.mjs",
+        "to": "companion/kiro-acp-proxy.mjs"
+      },
+      {
+        "from": "../../tools/companion/claude-channel.mjs",
+        "to": "companion/claude-channel.mjs"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "../../packages/brand/icon-1024.png",
+      "extendInfo": {
+        "NSBluetoothAlwaysUsageDescription": "AI Companion connects to your companion over Bluetooth."
+      }
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "../../packages/brand/icon-1024.png"
+    },
+    "asarUnpack": [
+      "**/*.node"
+    ]
+  }
+}

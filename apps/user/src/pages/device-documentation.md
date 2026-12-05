@@ -1,0 +1,19 @@
+# Device controls in Settings
+
+[Folder index](README.md)
+
+## Contents
+
+- [`device.jsx`](device.jsx) — Transport choice, pairing help, appearance, audio and device reset.
+- [`battery.jsx`](battery.jsx) — Battery charge in Overview and Connection and a low-charge warning throughout the app.
+- [`firmware.jsx`](firmware.jsx) — Compatible offers and manual firmware image selection in Updates.
+
+## How it fits together
+
+Device settings are mirrored from the firmware. Changes go through IPC and the bridge settings API.
+Bluetooth pairing help is available in Connection when Bluetooth is enabled
+and no verified Bluetooth link is active. Hardware information and reset are
+under About and log. Local firmware selection is under manual installation.
+Battery telemetry is read-only and follows the connected device's bridge health.
+The firmware confirmation explains paced Bluetooth updates and offers USB
+as an option for simultaneous Bluetooth audio.

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dot · Sprachmonitor</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root { color-scheme:dark; font:15px/1.5 system-ui,sans-serif; background:#10141a; color:#eaf0f5 }
+  body { margin:0 auto; max-width:1050px; padding:clamp(16px,4vw,48px) }
+  header,.actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+  header { justify-content:space-between }
+  h1 { margin:0; font-size:clamp(1.7rem,4vw,2.5rem) }
+  p { color:#aebdcc; margin:6px 0 18px }
+  .actions { margin:20px 0 }
+  button { border:1px solid #566474; border-radius:8px; padding:8px 13px; font:inherit; color:inherit; background:#212a35; cursor:pointer }
+  button:first-child { background:#bdf5cc; color:#12261b; border-color:transparent; font-weight:650 }
+  button:disabled { opacity:.55; cursor:default }
+  .scroll { overflow:auto; border:1px solid #364453; border-radius:12px }
+  table { width:100%; border-collapse:collapse; min-width:610px }
+  th,td { text-align:left; padding:12px 14px; vertical-align:top; border-bottom:1px solid #364453 }
+  th { color:#c0ccda; background:#1a232e; font-weight:600 }
+  tr:last-child td { border-bottom:0 }
+  td:first-child,td:last-child { white-space:nowrap }
+  td:nth-child(2) { width:40%; overflow-wrap:anywhere }
+  small { display:block; color:#aebdcc }
+  #status { color:#bdf5cc }
+  #error { color:#ffa99b }
+</style>
+<header>
+  <h1>Dot · Sprachmonitor</h1>
+  <span id="status" role="status">Verbindung wird geprüft …</span>
+</header>
+<p>Vergleiche den erkannten Text mit dem ausgewählten Befehl und Dots Rückmeldung.</p>
+<div class="actions">
+  <button id="record" type="button" disabled>Aufzeichnung starten</button>
+  <button id="wav" type="button" disabled>90 Sekunden WAV-Test</button>
+  <button id="download" type="button" disabled>JSON exportieren</button>
+  <button id="clear" type="button" disabled>Verlauf löschen</button>
+</div>
+<p id="summary">Die letzten 200 Ausschnitte bleiben lokal gespeichert.</p>
+<p id="wav-help">Nur beim WAV-Test werden die Audiodaten gespeichert. „Verlauf löschen“ entfernt auch die WAV-Dateien.</p>
+<audio id="player" controls hidden></audio>
+<p id="error" role="alert" hidden></p>
+<div class="scroll">
+  <table>
+    <thead><tr><th>Zeit</th><th>Verstanden</th><th>Befehl</th><th>Reaktion</th><th>Aufnahme</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const api = '/v1/voice/history';
+const names = {
+  brighter:'Heller', darker:'Dunkler', volume_up:'Lauter', volume_down:'Leiser',
+  mute:'Ton aus', unmute:'Ton an', mute_toggle:'Ton umschalten', sing:'Singen', stop:'Stopp',
+};
+let entries = [], recording = false, capturing = false, updating = false, changing = false;
+function cell(row, value, detail) {
+  const item = row.insertCell();
+  item.textContent = value;
+  if (detail) {
+    const note = document.createElement('small');
+    note.textContent = detail;
+    item.append(note);
+  }
+  return item;
+}
+function reaction(entry) {
+  switch (entry.status) {
+    case 'applied':
+      if (entry.kind === 'unclear') return 'Zeigt × · hört weiter zu';
+      if (entry.kind === 'listening') return 'Zuhören beendet';
+      if (entry.kind === 'sing') return 'Lied gestartet';
+      return `${entry.before} % → ${entry.after} %`;
+    case 'unmatched': return 'Kein Befehl';
+    case 'too_short': return 'Zu kurz für die Erkennung';
+    case 'incomplete': return 'Zuhörfenster vor Satzende abgelaufen';
+    case 'quiet': return 'Audio empfangen · unter Sprachschwelle';
+    case 'no_audio': return 'Kein Audio an der Bridge angekommen';
+    case 'expired': return 'Ergebnis kam nach dem Zuhörfenster';
+    case 'rejected': return 'Von Dot abgelehnt';
+    case 'failed': return 'Übertragung fehlgeschlagen';
+    case 'error': return 'Transkription fehlgeschlagen';
+    default: return 'Gesendet, keine Rückmeldung';
+  }
+}
+function render(data) {
+  entries = data.entries;
+  recording = data.recording;
+  capturing = data.capture_audio;
+  $('status').textContent = `${data.connected ? 'Dot verbunden' : 'Dot getrennt'} · ${recording ? 'Zeichnet auf' : 'Aufzeichnung aus'}`;
+  $('record').textContent = recording ? 'Aufzeichnung stoppen' : 'Aufzeichnung starten';
+  $('wav').textContent = capturing ? 'WAV-Test stoppen' : '90 Sekunden WAV-Test';
+  $('wav').disabled = changing;
+  $('record').disabled = changing;
+  $('download').disabled = $('clear').disabled = entries.length === 0 || changing;
+  $('rows').replaceChildren();
+  for (const entry of entries) {
+    const row = $('rows').insertRow();
+    cell(row, new Date(entry.time * 1000).toLocaleTimeString('de-DE'));
+    cell(row, entry.text || '—');
+    cell(row, names[entry.command] || '—');
+    cell(row, reaction(entry), entry.error);
+    const timing = entry.inference_ms ? `${entry.inference_ms} ms · ` : '';
+    const capture = cell(row, `${(entry.clip_ms / 1000).toFixed(2)} s`, `${timing}RMS ${entry.peak_rms}`);
+    if (entry.audio) {
+      const url = '/v1/voice/audio/' + encodeURIComponent(entry.id);
+      const listen = document.createElement('button');
+      listen.type = 'button';
+      listen.textContent = 'Anhören';
+      listen.onclick = () => {
+        $('player').hidden = false;
+        $('player').src = url;
+        $('player').play().catch(err => { $('error').textContent = err.message; $('error').hidden = false; });
+      };
+      const download = document.createElement('a');
+      download.href = url;
+      download.download = 'dot-' + entry.id + '.wav';
+      download.textContent = ' WAV';
+      capture.append(listen, download);
+    }
+  }
+  if (!entries.length) cell($('rows').insertRow(), 'Noch keine Ausschnitte im Verlauf.').colSpan = 5;
+  const applied = entries.filter(e => e.status === 'applied' && e.kind !== 'unclear').length;
+  $('summary').textContent = `${entries.length} Ausschnitte · ${applied} bestätigte Aktionen. Bis zu 200 Ausschnitte bleiben lokal gespeichert.`;
+}
+async function refresh() {
+  if (updating) return;
+  updating = true;
+  try {
+    const r = await fetch(api, {cache:'no-store'});
+    if (!r.ok) throw Error('Sprachmonitor nicht erreichbar.');
+    render(await r.json());
+    $('error').hidden = true;
+  } catch (err) {
+    $('error').textContent = err.message;
+    $('error').hidden = false;
+  } finally {
+    updating = false;
+  }
+}
+async function change(body) {
+  if (changing) return;
+  changing = true;
+  $('record').disabled = $('clear').disabled = true;
+  try {
+    const r = await fetch(api, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if (!r.ok) throw Error('Änderung konnte nicht gespeichert werden.');
+  } catch (err) {
+    $('error').textContent = err.message;
+    $('error').hidden = false;
+  } finally {
+    changing = false;
+    await refresh();
+  }
+}
+$('record').onclick = () => change({recording:!recording});
+$('wav').onclick = () => change({capture_audio:!capturing});
+$('clear').onclick = () => { if (confirm('Den aufgezeichneten Verlauf löschen?')) change({clear:true}); };
+$('download').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(entries,null,2)], {type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'dot-sprachverlauf.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+refresh();
+setInterval(refresh, 1000);
+</script>
+</html>

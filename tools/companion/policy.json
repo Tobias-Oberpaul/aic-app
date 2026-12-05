@@ -1,0 +1,23 @@
+{
+  "_comment": "Requests matching always_ask are shown on the companion even in AUTO mode. Patterns are case-insensitive regular expressions matched against the tool name and the command/path.",
+  "_pretool": "pretool_scope: which tool calls the PreToolUse hook sends to the companion. 'risky' = only always_ask matches (default), 'all' = every shell command / file change, 'off' = none (then only Kiro's own approval prompts, via PermissionRequest).",
+  "pretool_scope": "risky",
+  "timeout_seconds": 100,
+  "always_ask": [
+    "\\brm\\s+-[a-z]*r",
+    "\\bsudo\\b",
+    "\\bgit\\s+push\\b",
+    "--force\\b|\\s-f\\b.*\\bpush\\b",
+    "\\bgit\\s+(reset\\s+--hard|clean\\s+-[a-z]*f|branch\\s+-D)\\b",
+    "\\bchmod\\s+-R\\b|\\bchown\\s+-R\\b",
+    "curl[^|]*\\|\\s*(ba|z)?sh",
+    "wget[^|]*\\|\\s*(ba|z)?sh",
+    "\\bdd\\s+if=",
+    "\\bmkfs\\b|\\bdiskutil\\s+erase",
+    "\\b(drop|truncate)\\s+(table|database)\\b",
+    "\\b(erase_flash|erase-flash|write_flash|write-flash)\\b",
+    "\\bfw\\.sh\\s+(flash|flash-monitor|update|restore-backup|restore-factory)\\b|\\bidf\\.py\\b.*\\bflash\\b|\\besptool(\\.py)?\\b",
+    "\\bnpm\\s+publish\\b|\\bterraform\\s+(apply|destroy)\\b|\\bkubectl\\s+delete\\b",
+    "\\.env\\b|id_rsa|\\.pem\\b|credentials"
+  ]
+}

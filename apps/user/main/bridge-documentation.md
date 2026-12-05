@@ -1,0 +1,37 @@
+# Desktop bridge and device transports
+
+[Folder index](README.md)
+
+The `/v1/health` response passes on battery telemetry from the device's
+`pong` and clears it when a later response provides no reading.
+
+## Contents
+
+- [`bridge.cjs`](bridge.cjs) — Loopback HTTP API, protocol routing and connection lifecycle.
+- [`client.cjs`](client.cjs) — Loopback HTTP client.
+- [`transports.cjs`](transports.cjs) — Serial and BLE byte streams (BLE also writes update data).
+- [`firmware-update.cjs`](firmware-update.cjs) — Firmware update without a cable (`POST /v1/firmware`), see [firmware OTA](../../../firmware/main/ota-documentation.md).
+- [`firmware-update.test.cjs`](firmware-update.test.cjs) — Transfer pacing and transport regression tests.
+
+## How it fits together
+
+The firmware and both host bridges exchange @AIC JSON lines. Check health and settings through the loopback API, then test a real Bluetooth bond when transport code changes.
+
+On Windows the desktop scan matches the Companion service UUID or advertised
+name. The GATT service, both characteristics, and AIC1 identity must still
+verify before the bridge can ping the device. Windows first reads the secured
+characteristic using the existing bond. It requests pairing only if the read
+returns a GATT access or protocol error. macOS still filters by service UUID
+and lets the secured read trigger system pairing.
+
+The bridge starts discovery immediately on launch, resume and transport loss.
+In the app log, `Bluetooth timings` records discovery, GATT setup, the secured
+read and notification subscription. The subsequent `companion connected` line
+means the firmware answered its first ping. The health endpoint can reuse a
+pong received in the previous 1.5 seconds, then pings again for fresh status.
+
+Stopping or restarting the bridge while Bluetooth discovery is pending prevents
+the old instance from claiming the device when discovery completes.
+
+The connected device receives Codex reply notifications through the existing
+`status: done` message. See [desktop speech and dispatch](voice-documentation.md).

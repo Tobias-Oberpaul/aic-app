@@ -1,0 +1,4 @@
+/* User app additions (tokens and swatches come from packages/ui/theme.css). */
+.app-shell { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); height: 100%; }
+.app-content { min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
+@media (max-width: 760px) { .app-shell { grid-template-columns: 10rem minmax(0, 1fr); } }

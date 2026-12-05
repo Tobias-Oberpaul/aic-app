@@ -1,0 +1,24 @@
+# Device flash dumps can contain Wi-Fi credentials or keys from NVS. Never commit.
+backup/
+
+# Official Waveshare repo is cloned here (see docs/SETUP.md), not vendored in git.
+vendor/
+
+# Preview build output
+preview/.build/
+node_modules/
+
+# User app (Electron) build output and installers
+apps/user/dist/
+apps/user/release/
+
+# Local speech runtime and model downloads
+tools/companion/.local/
+__pycache__/
+
+.DS_Store
+
+# Generated Creator files and stable customer exports
+apps/creator/.build/
+apps/website/.build/
+exports/
