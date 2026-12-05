@@ -30,8 +30,8 @@ without those libraries is still part of release acceptance.
 
 ## Public distribution
 
-The public Windows and macOS path is the [Git kit](../../tools/companion-kit-documentation.md).
-The kit starts the source renderer using the Electron dependency from the
+The public Windows and macOS path is the [AI Companion App](../../tools/companion-kit-documentation.md).
+The app starts the source renderer using the Electron dependency from the
 checkout, without publishing an EXE or DMG. Binary build entry points remain
 available for internal development.
 
@@ -40,11 +40,10 @@ For an internal Windows test, build the matching ESP image first and run
 image without a file picker to compatible connected devices. Keep this
 flag unset for public builds.
 
-The [release process](../../docs/release-documentation.md) checks the source
-kit on Windows and macOS, assembles the firmware manifest and documents
+The [release process](../../docs/release-documentation.md) checks the app source archive on Windows and macOS, assembles the firmware manifest and documents
 publication and end-to-end checks.
 
-Keep kit downloads versioned and test the public links while signed out.
+Keep app archives versioned and test the public links while signed out.
 The local `exports/` path stays fixed for development, including the optional
 internal portable EXE and the public source archive.
 
@@ -52,7 +51,7 @@ Use a public HTTPS release location. GitHub Releases can host the binaries
 where anonymous users have read access to that release repository. A private
 source repository can use separate public download hosting. Downloadable
 packages and their installation path must work from the exported tree.
-Verify the kit on a clean Windows and macOS machine before linking the release.
-The kit provisions the Whisper runtime and offers the model in the UI.
+Verify the app on a clean Windows and macOS machine before linking the release.
+The app provisions the Whisper runtime and offers the model in the UI.
 
 [GitHub Releases documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)

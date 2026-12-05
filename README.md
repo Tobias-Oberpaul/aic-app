@@ -1,6 +1,6 @@
-# AI Companion Git-Kit
+# AI Companion App
 
-Ein Quellpaket für Windows x64 und macOS auf Intel oder Apple Silicon.
+Die Desktop-App aus Git für Windows x64 und macOS auf Intel oder Apple Silicon.
 
 ## Einrichten
 
@@ -8,7 +8,7 @@ Ein Quellpaket für Windows x64 und macOS auf Intel oder Apple Silicon.
    Unter macOS benötigt der lokale Whisper-Build CMake und die Xcode Command
    Line Tools. Unter Windows benötigt Whisper bei Bedarf die Microsoft Visual
    C++ Redistributable für x64.
-2. Öffne ein Terminal im Ordner, in dem das Kit liegen soll, und führe aus:
+2. Öffne ein Terminal im Ordner, in dem die App liegen soll, und führe aus:
 
    ```sh
    git clone https://github.com/Tobias-Oberpaul/aic-app.git
@@ -18,7 +18,7 @@ Ein Quellpaket für Windows x64 und macOS auf Intel oder Apple Silicon.
    ```
 
    Das Setup installiert die Abhängigkeiten, baut die Oberfläche und richtet
-   die lokale Whisper-Laufzeit ein. Danach kannst du **AI Companion Kit** auch
+   die lokale Whisper-Laufzeit ein. Danach kannst du **AI Companion App** auch
    über die Desktop-Verknüpfung unter Windows oder deinen Ordner **Programme**
    unter macOS starten.
 3. Verbinde den ESP über Bluetooth oder USB. Für Sprachprompts lade das Modell
@@ -38,6 +38,8 @@ vorherigen portablen Version deren Autostart aus, damit nur ein Host startet.
 
 Beende den Companion für ein Update über das Symbol im Infobereich oder in der
 Menüleiste. Führe dann `git pull --ff-only` und `npm run app:setup` erneut aus.
+Das Setup übernimmt beim Wechsel zum neuen App-Namen den Starter und die
+vorhandene Autostart-Einstellung.
 Wenn du den Ordner verschiebst, wiederhole das
 Setup am neuen Ort. App-Einstellungen und das heruntergeladene Modell liegen im
 Nutzerprofil. Die App prüft verfügbare Firmware weiterhin unter **Updates**.

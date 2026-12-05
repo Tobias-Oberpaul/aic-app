@@ -8,7 +8,7 @@
 - [`preload.cjs`](preload.cjs) — Renderer-facing IPC API.
 - [`config.cjs`](config.cjs) — App settings and automatic executable discovery.
 - [`startup.cjs`](startup.cjs) — Per-user launcher and login registration.
-- [`kit-launcher.cjs`](kit-launcher.cjs) — Windows shortcuts and the macOS starter and LaunchAgent for the source kit.
+- [`kit-launcher.cjs`](kit-launcher.cjs) — Windows shortcuts and the macOS starter and LaunchAgent for the app from a Git checkout.
 - [`releases.cjs`](releases.cjs) — Stable update feed, platform selection and OTA download verification.
 - [`releases.test.cjs`](releases.test.cjs) — Feed, compatibility and integrity regression tests.
 - [`portable-update.cjs`](portable-update.cjs) and [`update-portable.ps1`](update-portable.ps1) — Stage a verified Windows launcher and replace it after the active process exits.
@@ -33,8 +33,8 @@ points to Login Items in System Settings. Login registration is attempted once
 per user profile and the app respects later manual choices. Development and
 smoke runs do not register automatically.
 
-Source kit shortcuts supply `--source-kit` and launch the installed Electron
-dependency with the checkout path. The source kit's login toggle manages only
+App shortcuts for a Git checkout supply `--source-kit` and launch the installed Electron
+dependency with the checkout path. The login toggle manages only
 its own per-user registration. The packaged app uses its existing registration.
 
 The bridge reconnects through its existing Bluetooth-first transport. The

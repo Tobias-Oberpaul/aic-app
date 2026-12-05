@@ -2,12 +2,10 @@
   "name": "ai-companion",
   "private": true,
   "type": "module",
-  "description": "AI Companion desktop source kit",
+  "description": "AI Companion desktop app",
   "scripts": {
     "app:setup": "node tools/companion-kit.mjs",
     "app:launch": "node tools/companion-kit.mjs --launch",
-    "kit:setup": "node tools/companion-kit.mjs",
-    "kit:launch": "node tools/companion-kit.mjs --launch",
     "start": "node tools/companion-kit.mjs --launch"
   },
   "engines": {

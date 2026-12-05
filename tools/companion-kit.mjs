@@ -42,7 +42,7 @@ async function setup() {
   const shortcut = await starter.createShortcut();
   const autostart = args.includes('--autostart') || (!args.includes('--no-autostart') && starter.status().openAtLogin);
   await starter.setOpenAtLogin(autostart);
-  console.log(`AI Companion Kit: ${shortcut}\nStart: npm run app:launch`);
+  console.log(`AI Companion App: ${shortcut}\nStart: npm run app:launch`);
 }
 
 async function main() {
@@ -52,7 +52,7 @@ async function main() {
   }
   if (!(process.platform === 'win32' && process.arch === 'x64') &&
       !(process.platform === 'darwin' && ['arm64', 'x64'].includes(process.arch))) {
-    throw new Error('The kit supports Windows x64 and macOS on Intel or Apple Silicon.');
+    throw new Error('The app supports Windows x64 and macOS on Intel or Apple Silicon.');
   }
   if (!launch) return setup();
   const electron = requireUser('electron');
@@ -61,6 +61,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(`AI Companion Kit: ${error.message}`);
+  console.error(`AI Companion App: ${error.message}`);
   process.exitCode = 1;
 });
