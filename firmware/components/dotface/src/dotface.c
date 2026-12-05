@@ -1188,8 +1188,8 @@ static void rasterize(df_t *df, float blink)
         rasterize_face(df, blink, ft);
         if (df->mode == DF_MODE_IDLE && !df->req.count && !df->sing.active &&
             !df->pairing_mode && !df->pairing_code && !df->update_progress && !df->level_left) {
-            const char *agent_label = df->agent_done_ms ? "FERTIG" :
-                                      df->agent_activity_ms ? "ARBEITET" : NULL;
+            const char *agent_label = df->agent_done_ms ? "DONE" :
+                                      df->agent_activity_ms ? "WORKING" : NULL;
             if (agent_label) {
                 df_draw_text(df, agent_label, df->gw / 2, df_row(df, 0.61f), 1,
                              (uint8_t)(ft * 255.0f));
@@ -1197,7 +1197,8 @@ static void rasterize(df_t *df, float blink)
         }
         if (df_battery_low(df) && df->mode == DF_MODE_IDLE && !df->req.count &&
             !df->pairing_mode && !df->pairing_code && !df->update_progress) {
-            df_draw_text(df, "AKKU!", df->gw / 2, df_row(df, -0.65f), 1, (uint8_t)(ft * 255.0f));
+            df_draw_text(df, "LOW BAT", df->gw / 2, df_row(df, -0.65f), 1,
+                         (uint8_t)(ft * 255.0f));
         }
     }
     if (mt > 0.01f) {
@@ -1220,7 +1221,7 @@ static void rasterize(df_t *df, float blink)
         }
         /* Round panel: one row lower, so the 9 letters fit inside the circle. */
         df_draw_text(df, "BLUETOOTH", df->gw / 2, df_row(df, df->round ? -0.62f : -0.75f), 1, 255);
-        df_draw_text(df, df->pairing_code ? pin : "KOPPELN", df->gw / 2, df_row(df, df->round ? -0.40f : -0.47f), 1, 255);
+        df_draw_text(df, df->pairing_code ? pin : "PAIR", df->gw / 2, df_row(df, df->round ? -0.40f : -0.47f), 1, 255);
     }
 
     if (df->update_progress > 0) {
