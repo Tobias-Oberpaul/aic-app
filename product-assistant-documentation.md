@@ -13,6 +13,9 @@ covers discovery and Kiro custom agents.
 - [Resource-bound documentation](.agents/skills/resource-bound-documentation/SKILL.md) maintains the [local source index](apps/user/README.md) and related functional documentation.
 - [Decision records](.agents/skills/decision-records/SKILL.md) preserves consequential alternatives and evidence beside the owning document.
 
+The central requirements are in the access-controlled development repository.
+Contributors without access use the confirmed requirements provided with their task.
+
 The AIC repositories use their existing README indexes and functional documentation.
 The upstream index generator and `docs:finish` target a different tree layout.
 Use the normal checks for the area being changed. For requirements, the existing
