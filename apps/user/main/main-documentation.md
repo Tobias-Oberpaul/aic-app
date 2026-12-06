@@ -1,0 +1,27 @@
+# main
+Run the host bridge, Electron lifecycle, agent adapters and firmware updates.
+
+- `README.md` — Provides the local entry points and task routes.
+- `main.cjs` — Manages the window, tray, IPC and bridge lifecycle.
+
+Related documentation [desktop runtime](desktop-runtime-documentation.md).
+
+<!-- resource-bound:index:start -->
+## Navigation
+
+- Parent directory [user/](../user-documentation.md)
+- Group [bridge](bridge-documentation.md) — Document desktop bridge and device transports in this area.
+- Group [client](client-documentation.md) — Loopback HTTP client.
+- Group [codex-chat-voice](codex-chat-voice-documentation.md) — Discovers local Codex chats and submits voice prompts to the selected conversation.
+- Group [config](config-documentation.md) — Manages settings and executable discovery.
+- Group [firmware-update](firmware-update-documentation.md) — Firmware update without a cable (POST /v1/firmware), see firmware OTA.
+- Group [hooks](hooks-documentation.md) — Document desktop agent hook setup in this area.
+- Group [kit-launcher](kit-launcher-documentation.md) — Manages Windows shortcuts and the macOS starter and LaunchAgent. Setup preserves the existing login preference.
+- Group [loopback-chat-voice](loopback-chat-voice-documentation.md) — Finds supported local Kiro and Claude connections and forwards prompts to their selected chats.
+- Group [preload](preload-documentation.md) — Exposes the renderer-facing IPC API.
+- Group [releases](releases-documentation.md) — Checks the stable firmware feed and verifies OTA downloads.
+- Group [transports](transports-documentation.md) — Serial and BLE byte streams (BLE also writes update data).
+- Group [voice](voice-documentation.md) — Document desktop speech and agent dispatch in this area.
+- Group [whisper-model](whisper-model-documentation.md) — Download, progress and integrity verification for large-v3.
+- Topic [desktop-runtime](desktop-runtime-documentation.md) — Electron lifecycle and IPC
+<!-- resource-bound:index:end -->

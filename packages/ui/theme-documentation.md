@@ -1,4 +1,5 @@
-# Shared desktop and Creator theme
+# theme
+Document shared desktop and Creator theme in this area.
 
 [Folder index](README.md)
 

@@ -1,4 +1,5 @@
-# Brand assets
+# brand
+Companion icons for browser and desktop resources.
 
 [Folder index](README.md)
 
@@ -12,4 +13,16 @@
 ## How it fits together
 
 Asset references are bundled by the apps. Check both desktop packaging and Creator favicon after changes.
-Generate the launcher icons with [brand_icon.py](../../enclosure/tools/brand_icon.py).
+Generate the launcher icons with [brand_icon.py](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/enclosure/tools/brand_icon.py).
+
+- `README.md` — Provides the local entry points and task routes.
+
+<!-- resource-bound:index:start -->
+## Navigation
+
+- Parent directory [packages/](../packages-documentation.md)
+- Group [companion-front](companion-front-documentation.md) — Companion front silhouette.
+- Group [favicon](favicon-documentation.md) — Browser icon.
+- Group [icon-1024](icon-1024-documentation.md) — High-resolution desktop icon.
+- Group [kit](kit-documentation.md) — Native icons for the desktop app launcher.
+<!-- resource-bound:index:end -->

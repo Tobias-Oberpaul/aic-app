@@ -1,4 +1,5 @@
-# Desktop bridge and device transports
+# bridge
+Document desktop bridge and device transports in this area.
 
 [Folder index](README.md)
 
@@ -10,7 +11,7 @@ The `/v1/health` response passes on battery telemetry from the device's
 - [`bridge.cjs`](bridge.cjs) — Loopback HTTP API, protocol routing and connection lifecycle.
 - [`client.cjs`](client.cjs) — Loopback HTTP client.
 - [`transports.cjs`](transports.cjs) — Serial and BLE byte streams (BLE also writes update data).
-- [`firmware-update.cjs`](firmware-update.cjs) — Firmware update without a cable (`POST /v1/firmware`), see [firmware OTA](../../../firmware/main/ota-documentation.md).
+- [`firmware-update.cjs`](firmware-update.cjs) — Firmware update without a cable (`POST /v1/firmware`), see [firmware OTA](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/firmware/main/ota-documentation.md).
 - [`firmware-update.test.cjs`](firmware-update.test.cjs) — Transfer pacing and transport regression tests.
 
 ## How it fits together

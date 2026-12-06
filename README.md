@@ -38,6 +38,7 @@ and downloaded model stay in your user profile. Check for device firmware in
 
 ## Development
 
+- [Development navigation](aic-app-documentation.md)
 - [Product Assistant for contributors](product-assistant-documentation.md)
 - [Desktop source and device profile](apps/user/README.md)
 - [Agent hooks and local bridge tools](tools/companion/README.md)

@@ -1,4 +1,5 @@
-# Device controls in Settings
+# device
+Document device controls in Settings in this area.
 
 [Folder index](README.md)
 

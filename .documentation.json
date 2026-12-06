@@ -1,0 +1,15 @@
+{
+  "rootName": "aic-app",
+  "exclude": [],
+  "topics": [
+    "apps/user/desktop-documentation.md",
+    "apps/user/main/desktop-runtime-documentation.md",
+    "apps/user/src/pages/app-documentation.md",
+    "apps/user/src/renderer-documentation.md",
+    "packages/ui/components/ui/primitives-documentation.md",
+    "product-assistant-documentation.md",
+    "tools/companion/hooks-documentation.md",
+    "tools/companion/python-bridge-documentation.md",
+    "tools/companion/voice-documentation.md"
+  ]
+}

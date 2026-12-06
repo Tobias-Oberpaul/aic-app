@@ -1,4 +1,5 @@
-# Desktop speech and agent dispatch
+# voice
+Document desktop speech and agent dispatch in this area.
 
 [Folder index](README.md)
 
@@ -24,7 +25,7 @@ The ESP offers a capture, the bridge accepts it, and audio is transcribed locall
 - The model and runtime are discovered separately from the desktop EXE.
   The Python bridge has its own standalone Kiro and Codex voice workflows.
 
-See the [firmware voice task](../../../firmware/main/voice-documentation.md)
+See the [firmware voice task](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/firmware/main/voice-documentation.md)
 and [standalone voice workflow](../../../tools/companion/voice-documentation.md).
 
 The Agents page shows the current recipient and phase. A second
@@ -214,3 +215,5 @@ A shared server or incompatible schema can still use the Stop hook.
 
 [`codex-chat-voice.test.cjs`](codex-chat-voice.test.cjs) covers retry, reply
 selection, the working state, chat switching and notification deduplication.
+
+[AG-02–AG-10](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/docs/requirements/agents.md#ag-02) govern voice routing, chat delivery and latency.

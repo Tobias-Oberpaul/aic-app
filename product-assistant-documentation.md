@@ -16,7 +16,20 @@ covers discovery and Kiro custom agents.
 The central requirements are in the access-controlled development repository.
 Contributors without access use the confirmed requirements provided with their task.
 
-The AIC repositories use their existing README indexes and functional documentation.
-The upstream index generator and `docs:finish` target a different tree layout.
-Use the normal checks for the area being changed. For requirements, the existing
-implementation status and evidence summarize delivery separately from product intent.
+## Navigate and validate
+
+Start at the [repository navigation](aic-app-documentation.md).
+Each source directory has a local index and each file group has its own document.
+Existing cross-resource explanations remain as topics under the owning directory.
+The Git checkout determines the source scope. Ignored builds, dependencies, models,
+and hidden tooling directories are outside the generator's inventory. The website
+checkout also excludes the bundled preview assets named in `.documentation.json`.
+
+```sh
+npm run --silent docs:finish
+```
+
+The [documentation helpers](scripts/scripts-documentation.md)
+run indexing and structural validation. They do not measure feature acceptance.
+Add a topic to `.documentation.json` only if it covers several groups or contains
+engineering guidance without a same-named implementation file.

@@ -1,4 +1,5 @@
-# Claude Code channel for the Companion
+# claude-channel
+Document claude Code channel for the Companion in this area.
 
 [Folder index](README.md) · [Desktop voice setup](../../apps/user/main/voice-documentation.md)
 

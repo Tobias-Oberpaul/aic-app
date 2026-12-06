@@ -1,6 +1,6 @@
 # Working in this repository
 
-Start at the [README](README.md) and follow its source links.
+Start at the [repository navigation](aic-app-documentation.md) and follow the affected area.
 
 ## Product Assistant
 
@@ -14,4 +14,5 @@ with the task and identify any gaps. Write new and updated project documentation
 
 Update affected requirements for intentional behavior changes. Keep implementation
 notes beside the relevant resources, and capture consequential decisions with their
-evidence and lifecycle status. Use the repository's existing checks.
+evidence and lifecycle status. After changes, run `npm run --silent docs:finish`
+once from this checkout. See the repository documentation for the check scope.

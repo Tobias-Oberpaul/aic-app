@@ -6,7 +6,10 @@
   "scripts": {
     "app:setup": "node tools/companion-kit.mjs",
     "app:launch": "node tools/companion-kit.mjs --launch",
-    "start": "node tools/companion-kit.mjs --launch"
+    "start": "node tools/companion-kit.mjs --launch",
+    "docs:index": "node scripts/resource-bound-docs.mjs index",
+    "docs:check": "node scripts/resource-bound-docs.mjs check",
+    "docs:finish": "node scripts/resource-bound-finish.mjs"
   },
   "engines": {
     "node": ">=20"

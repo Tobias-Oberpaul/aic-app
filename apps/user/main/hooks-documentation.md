@@ -1,4 +1,5 @@
-# Desktop agent hook setup
+# hooks
+Document desktop agent hook setup in this area.
 
 [Folder index](README.md)
 
