@@ -23,7 +23,7 @@ const startup = createKitLauncher({ appDir: path.resolve(__dirname, '..'), elect
 const argValue = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const INDEX = path.join(__dirname, '..', 'dist', 'index.html');
 // Front silhouette of the companion (packages/brand, enclosure/tools/brand_icon.py).
-const APP_ICON = path.resolve(__dirname, '../../../packages/brand/icon-1024.png');
+const BRAND_DIR = path.resolve(__dirname, '../../../packages/brand');
 
 let win = null;
 let tray = null;
@@ -285,12 +285,22 @@ async function settingsLoop() {
 
 // ---- window -------------------------------------------------------------------
 
+function appIcon() {
+  return path.join(BRAND_DIR, nativeTheme.shouldUseDarkColors ? 'icon-1024.png' : 'icon-light.png');
+}
+
+function updateAppIcon() {
+  const image = appIcon();
+  if (app.dock) app.dock.setIcon(image);
+  else if (win && !win.isDestroyed()) win.setIcon(image);
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: 880, height: 680, minWidth: 720, minHeight: 540,
     show: false,
     title: 'AI Companion',
-    icon: APP_ICON,                            // Windows / Linux; macOS uses the bundle icon
+    icon: appIcon(),                           // Windows / Linux; macOS uses the Dock icon
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#090909' : '#ffffff',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -324,7 +334,7 @@ function createWindow() {
 
 function showWindow() {
   if (!win) createWindow();
-  app.dock?.show().then(() => app.dock.setIcon(APP_ICON)).catch(() => {});
+  app.dock?.show().then(updateAppIcon).catch(() => {});
   win.show();
   win.focus();
 }
@@ -471,13 +481,14 @@ if (!SMOKE && !app.requestSingleInstanceLock()) {
   });
   app.whenReady().then(async () => {
     registerIpc();
-    if (process.platform === 'darwin') app.dock?.setIcon(APP_ICON);
     if (!SMOKE) {
       tray = new Tray(icon(false));
       tray.on('click', () => { if (process.platform !== 'darwin') showWindow(); });
       updateTray();
     }
     createWindow();
+    updateAppIcon();
+    nativeTheme.on('updated', updateAppIcon);
     healthLoop();
     settingsLoop();
     if (!SMOKE) {

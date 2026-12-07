@@ -11,3 +11,5 @@
 
 The App starts from the Git checkout using the installed Electron dependency.
 The bridge reconnects through Bluetooth and USB according to the user's settings.
+
+The Windows window and macOS Dock select the [transparent Companion raster icon](../../../packages/brand/brand-documentation.md) from Electron system appearance and refresh it when nativeTheme reports a change.

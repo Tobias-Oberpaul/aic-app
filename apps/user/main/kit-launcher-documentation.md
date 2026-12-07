@@ -7,3 +7,5 @@ Manages Windows shortcuts and the macOS starter and LaunchAgent. Setup preserves
 Related documentation [desktop runtime](desktop-runtime-documentation.md).
 
 [Local navigation](main-documentation.md)
+
+Running setup refreshes an existing launcher with the [native Companion mark](../../../packages/brand/kit-documentation.md). The launcher uses the high-contrast static variant for arbitrary desktop backgrounds.

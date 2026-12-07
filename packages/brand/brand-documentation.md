@@ -7,7 +7,8 @@ Companion icons for browser and desktop resources.
 
 - [`companion-front.svg`](companion-front.svg) — Companion front silhouette.
 - [`favicon.svg`](favicon.svg) — Browser icon.
-- [`icon-1024.png`](icon-1024.png) — High-resolution desktop icon.
+- [`icon-1024.png`](icon-1024.png) — White Companion mark for dark desktop surfaces.
+- [`icon-light.png`](icon-light.png) — Black Companion mark for light desktop surfaces.
 - [`kit.ico`](kit.ico) and [`kit.icns`](kit.icns) — Native icons for the desktop app launcher.
 
 ## How it fits together
@@ -24,5 +25,6 @@ Generate the launcher icons with [brand_icon.py](https://github.com/Tobias-Oberp
 - Group [companion-front](companion-front-documentation.md) — Companion front silhouette.
 - Group [favicon](favicon-documentation.md) — Browser icon.
 - Group [icon-1024](icon-1024-documentation.md) — High-resolution desktop icon.
+- Group [icon-light](icon-light-documentation.md) — Black Companion mark for light desktop surfaces.
 - Group [kit](kit-documentation.md) — Native icons for the desktop app launcher.
 <!-- resource-bound:index:end -->
