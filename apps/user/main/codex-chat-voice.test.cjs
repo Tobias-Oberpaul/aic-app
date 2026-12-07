@@ -15,11 +15,12 @@ test('Codex discovery recovers from missing executable and failed queue probe', 
   let attempts = 0;
   const chat = { id: 'target', name: 'Chat', updatedAt: 1 };
   const adapter = new CodexChatVoice({
-    findExecutable: () => executable,
+    findExecutable: async () => executable,
     probe: async () => { attempts++; return available; },
     listChats: () => [chat],
   });
   t.after(() => adapter.close());
+  await new Promise(setImmediate);
   assert.equal(adapter.chat, null);
   executable = 'codex';
   await adapter.refresh();

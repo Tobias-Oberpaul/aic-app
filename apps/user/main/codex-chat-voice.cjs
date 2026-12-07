@@ -203,7 +203,7 @@ class CodexChatVoice {
 
   async initQueue() {
     this.nextProbeAt = performance.now() + PROBE_INTERVAL_MS;
-    this.executable = this.findExecutable();
+    this.executable = await this.findExecutable();
     this.queueReady = Boolean(this.executable && await this.probeQueue(this.executable).catch(() => false));
     const diagnostic = !this.executable ? 'CLI unavailable' : this.queueReady ? 'queue ready' : 'queue check failed';
     if (diagnostic !== this.queueDiagnostic) {

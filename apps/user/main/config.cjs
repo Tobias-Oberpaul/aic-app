@@ -4,7 +4,8 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFile, execFileSync } = require('node:child_process');
+const { promisify } = require('node:util');
 const { app } = require('electron');
 const { MODEL_FILE, MODEL_BYTES } = require('./whisper-model.cjs');
 
@@ -48,13 +49,28 @@ function which(name) {
   } catch { return null; }
 }
 const first = (paths) => paths.find((p) => p && isFile(p)) || null;
+const run = promisify(execFile);
 
-function findCodexExecutable() {
+async function findCodexExecutable() {
   const executable = which(process.platform === 'win32' ? 'codex.exe' : 'codex');
-  return first([executable, ...(process.platform === 'darwin' ? [
-    path.join(home, 'Applications/Codex.app/Contents/Resources/codex'),
-    '/Applications/Codex.app/Contents/Resources/codex',
-  ] : [])]);
+  if (executable && isFile(executable)) return executable;
+  if (process.platform === 'darwin') {
+    return first([
+      path.join(home, 'Applications/Codex.app/Contents/Resources/codex'),
+      '/Applications/Codex.app/Contents/Resources/codex',
+    ]);
+  }
+  if (process.platform !== 'win32') return null;
+  // Explorer and Startup need not inherit the path to the Store package's CLI.
+  const command = 'Get-AppxPackage -Name OpenAI.Codex | Sort-Object Version -Descending | Select-Object -First 1 -ExpandProperty InstallLocation';
+  try {
+    const { stdout } = await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command],
+      { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+    const location = stdout.trim();
+    return path.isAbsolute(location) ? first([path.join(location, 'app', 'resources', 'codex.exe')]) : null;
+  } catch {
+    return null;
+  }
 }
 
 function detect(project = '') {
