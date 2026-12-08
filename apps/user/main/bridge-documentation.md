@@ -37,3 +37,7 @@ the old instance from claiming the device when discovery completes.
 The bridge sends `agent_activity` for the working state of the selected
 local Codex chat and `status: done` when a reply completes. See
 [desktop speech and dispatch](voice-documentation.md).
+
+## Speech GPU resource API
+
+The built-in bridge exposes the versioned `/v1/voice/gpu` status and renewable acquisition/renewal/release routes. These operate independently of device transport pause. See [voice GPU resources](voice-resources-documentation.md) for the protocol and validation.

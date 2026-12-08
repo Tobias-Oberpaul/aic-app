@@ -7,6 +7,7 @@
 // No authentication, like the Python bridge: any local process may ask for an
 // approval, but in ASK mode only a person on the device can grant it.
 const http = require('node:http');
+const { VoiceResources } = require('./voice-resources.cjs');
 const crypto = require('node:crypto');
 const { EventEmitter } = require('node:events');
 const transports = require('./transports.cjs');
@@ -195,6 +196,7 @@ class Device extends EventEmitter {
       case 'voice_end': {
         // Push-to-talk sessions (>= 0x40000000) go to the agent, wake-word ones to the commands.
         const handler = Number.isInteger(msg.id) && msg.id >= 0x40000000 ? this.voice.agent : this.voice.commands;
+        if (this.voiceResources?.paused) break;
         try { handler?.handle(msg, (o) => this.send(o)); } catch (e) { this.log(`voice: ${e.message}`); }
         break;
       }
@@ -288,6 +290,7 @@ class Device extends EventEmitter {
   }
 
   stop() {
+    this.voiceResources?.close();
     this.paused = true;
     clearInterval(this.timer);
     this.close();
@@ -319,6 +322,11 @@ function readBody(req) {
 }
 
 function makeHandler(dev) {
+  const resources = dev.voiceResources = new VoiceResources({
+    services: () => [dev.voice.commands?.whisper, dev.voice.agent?.whisper],
+    busy: () => !!(dev.voice.commands?.session != null || dev.voice.commands?.processing || dev.voice.agent?.recording || dev.voice.agent?.busy),
+    log: dev.log,
+  });
   const json = (res, code, obj) => {
     const body = JSON.stringify(obj);
     res.writeHead(code, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) });
@@ -330,10 +338,11 @@ function makeHandler(dev) {
   return async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     if (req.method === 'GET') {
+      if (url.pathname === '/v1/voice/gpu') return json(res, 200, resources.status);
       if (url.pathname === '/v1/health') {
         const ok = dev.connected() && (performance.now() - dev.lastPongAt < 1500 || await dev.ping(1000));
         if (ok) dev.sendVoiceSelection();
-        return json(res, 200, { connected: ok, port: dev.path, transport: dev.transport, ...dev.info, bridge: 'app', voice: dev.voice.agent?.status ?? null, voiceChat: dev.voice.agent?.chat ?? null, voiceChatOptions: dev.voice.agent?.options ?? [], voiceChatSelected: dev.voice.agent?.selected ?? 'auto', detectedChat: dev.detectedChat?.name ?? null, voiceMeasurements: dev.voice.agent?.measurements ?? [], voiceWarmup: dev.voice.agent?.whisper?.warmupState ?? null, update: dev.update.state });
+        return json(res, 200, { connected: ok, port: dev.path, transport: dev.transport, ...dev.info, bridge: 'app', voice: dev.voice.agent?.status ?? null, voiceChat: dev.voice.agent?.chat ?? null, voiceChatOptions: dev.voice.agent?.options ?? [], voiceChatSelected: dev.voice.agent?.selected ?? 'auto', detectedChat: dev.detectedChat?.name ?? null, voiceMeasurements: dev.voice.agent?.measurements ?? [], voiceWarmup: dev.voice.agent?.whisper?.warmupState ?? null, voiceGpuPaused: resources.paused, update: dev.update.state });
       }
       if (url.pathname === '/v1/settings') {
         const raw = url.searchParams.get('since');
@@ -346,6 +355,14 @@ function makeHandler(dev) {
     if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
     let data;
     try { data = await readBody(req); } catch (e) { return json(res, 400, { error: e.message }); }
+    if (url.pathname.startsWith('/v1/voice/gpu/')) {
+      // These machine-local control operations are not callable from a browser origin.
+      if (req.headers.origin) return json(res, 403, { error: 'browser origins cannot acquire GPU leases' });
+      const action = url.pathname.slice('/v1/voice/gpu/'.length);
+      if (!['acquire', 'renew', 'release'].includes(action)) return json(res, 404, { error: 'not found' });
+      try { return json(res, 200, await resources[action](data)); }
+      catch (error) { return json(res, error.status ?? 500, { error: error.message }); }
+    }
     switch (url.pathname) {
       case '/v1/request': {
         const timeout = Math.min(Math.max(Number(data.timeout ?? 100) || 100, 1), MAX_TIMEOUT_S);
@@ -420,4 +437,4 @@ function start({ port = 8765, log = () => {}, transport, bluetoothAddress, voice
   });
 }
 
-module.exports = { start, COMMANDS };
+module.exports = { start, COMMANDS, makeHandler };

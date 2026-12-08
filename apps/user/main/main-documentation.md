@@ -22,6 +22,7 @@ Related documentation [desktop runtime](desktop-runtime-documentation.md).
 - Group [releases](releases-documentation.md) — Checks the stable firmware feed and verifies OTA downloads.
 - Group [transports](transports-documentation.md) — Serial and BLE byte streams (BLE also writes update data).
 - Group [voice](voice-documentation.md) — Document desktop speech and agent dispatch in this area.
+- Group [voice-resources](voice-resources-documentation.md) — Temporarily release local Whisper models for an external GPU producer.
 - Group [whisper-model](whisper-model-documentation.md) — Download, progress and integrity verification for large-v3.
 - Topic [desktop-runtime](desktop-runtime-documentation.md) — Electron lifecycle and IPC
 <!-- resource-bound:index:end -->
