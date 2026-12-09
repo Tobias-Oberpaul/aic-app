@@ -11,7 +11,6 @@ const run = promisify(execFile);
 const name = 'AI Companion App';
 const previousName = 'AI Companion Kit';
 const label = 'dev.ai-companion.kit';
-const shellArg = (value) => "'" + value.replaceAll("'", "'\"'\"'") + "'";
 const xml = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const plist = (entries) => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -66,30 +65,54 @@ function createKitLauncher({ appDir, electron, platform = process.platform, home
     return stdout.trim();
   }
 
+  const bundle = path.join(home, 'Applications', name + '.app');
+  const bundleExecutable = path.join(bundle, 'Contents/MacOS', path.basename(electron));
+  // macOS names the Dock entry and grants Bluetooth, microphone and automation per app bundle.
+  // The starter is therefore a copy of Electron.app with our name, icon and identifier that
+  // loads the checkout through Resources/app, instead of a script that starts "Electron".
+  async function createMacBundle() {
+    const previousBundle = path.join(home, 'Applications', previousName + '.app');
+    await fs.rm(previousBundle, { recursive: true, force: true });
+    const source = path.resolve(electron, '../../..');
+    const next = bundle + '.new';
+    await fs.rm(next, { recursive: true, force: true });
+    await fs.mkdir(path.dirname(bundle), { recursive: true });
+    // APFS clone first (no extra disk space), plain copy elsewhere.
+    await runCommand('cp', ['-cR', source, next]).catch(() => runCommand('cp', ['-R', source, next]));
+    const contents = path.join(next, 'Contents');
+    const resources = path.join(contents, 'Resources');
+    const app = path.join(resources, 'app');
+    const own = JSON.parse(await fs.readFile(path.join(appDir, 'package.json'), 'utf8'));
+    await fs.mkdir(app, { recursive: true });
+    await fs.writeFile(path.join(app, 'package.json'), JSON.stringify({
+      name: own.name, productName: own.productName, version: own.version, private: true, main: 'main.cjs',
+    }, null, 2) + '\n');
+    await fs.writeFile(path.join(app, 'main.cjs'),
+      `'use strict';\nrequire(${JSON.stringify(path.join(appDir, 'main', 'main.cjs'))});\n`);
+    await fs.copyFile(path.join(brand, 'kit.icns'), path.join(resources, 'kit.icns'));
+    const info = path.join(contents, 'Info.plist');
+    for (const [key, value] of [
+      ['CFBundleName', name], ['CFBundleDisplayName', name],
+      ['CFBundleIdentifier', label + '.app'], ['CFBundleIconFile', 'kit.icns'],
+      ['CFBundleShortVersionString', own.version], ['CFBundleVersion', own.version],
+      ['LSApplicationCategoryType', 'public.app-category.utilities'],
+      ['NSMicrophoneUsageDescription', 'Voice prompts for your agents are recorded only while you hold the button.'],
+      ['NSBluetoothAlwaysUsageDescription', 'Connects to your AI Companion over Bluetooth.'],
+      ['NSAppleEventsUsageDescription', 'Sends your voice prompts to the open agent chat.'],
+    ]) await runCommand('plutil', ['-replace', key, '-string', value, info]);
+    // The copy changed, so its ad-hoc signature has to be renewed.
+    await runCommand('codesign', ['--force', '--deep', '--sign', '-', next]);
+    await fs.rm(bundle, { recursive: true, force: true });
+    await fs.rename(next, bundle);
+    return bundle;
+  }
   async function createShortcut() {
     if (windows) return windowsLink('', false);
-    const bundle = path.join(home, 'Applications', name + '.app');
-    const previousBundle = path.join(home, 'Applications', previousName + '.app');
-    if (!existsSync(bundle) && existsSync(previousBundle)) {
-      await fs.rename(previousBundle, bundle);
-    }
-    const contents = path.join(bundle, 'Contents');
-    const bin = path.join(contents, 'MacOS');
-    const resources = path.join(contents, 'Resources');
-    await fs.mkdir(bin, { recursive: true });
-    await fs.mkdir(resources, { recursive: true });
-    const command = [electron, ...args].map(shellArg).join(' ');
-    await fs.writeFile(path.join(bin, 'launch'), `#!/bin/sh\nexec ${command} "$@"\n`);
-    await fs.chmod(path.join(bin, 'launch'), 0o755);
-    await fs.copyFile(path.join(brand, 'kit.icns'), path.join(resources, 'kit.icns'));
-    await fs.writeFile(path.join(contents, 'Info.plist'), plist(
-      '<key>CFBundleExecutable</key><string>launch</string>' +
-      `<key>CFBundleIdentifier</key><string>${label}.launcher</string>` +
-      `<key>CFBundleName</key><string>${name}</string>` +
-      '<key>CFBundleVersion</key><string>1</string>' +
-      '<key>CFBundleIconFile</key><string>kit.icns</string>' +
-      '<key>CFBundlePackageType</key><string>APPL</string><key>LSUIElement</key><true/>'));
-    return bundle;
+    return createMacBundle();
+  }
+  // Program that runs the app: on macOS the named bundle once setup created it.
+  function program() {
+    return !windows && existsSync(bundleExecutable) ? bundleExecutable : electron;
   }
 
   function status() {
@@ -103,7 +126,7 @@ function createKitLauncher({ appDir, electron, platform = process.platform, home
     }
     else if (windows) await windowsLink(startupFile, true);
     else {
-      const argumentsXml = [electron, ...args, '--hidden'].map(value => `<string>${xml(value)}</string>`).join('');
+      const argumentsXml = [program(), ...args, '--hidden'].map(value => `<string>${xml(value)}</string>`).join('');
       await fs.mkdir(path.dirname(startupFile), { recursive: true });
       await fs.writeFile(startupFile, plist(
         `<key>Label</key><string>${label}</string><key>WorkingDirectory</key><string>${xml(appDir)}</string>` +
@@ -112,7 +135,7 @@ function createKitLauncher({ appDir, electron, platform = process.platform, home
     return status().openAtLogin;
   }
 
-  return { createShortcut, status, setOpenAtLogin };
+  return { createShortcut, status, setOpenAtLogin, program };
 }
 
 module.exports = { createKitLauncher };

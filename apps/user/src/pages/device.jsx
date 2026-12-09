@@ -14,6 +14,7 @@ const percent = (v) => `${Math.round(v)} %`;
 const FORMAT = {
   brightness: percent, volume: percent, sat: percent, lum: percent,
   hue: (v) => `${Math.round(v)}°`,
+  rest: (v) => `${Math.round(v)} min`,
 };
 
 export function ProblemMessage({ problem, state }) {
@@ -126,6 +127,14 @@ export function DeviceSettings({ state }) {
         <SwitchRow label={t('set.muted')} checked={!!settings?.muted} disabled={!ready}
                    onChange={(on) => change({ muted: on })} />
       </Group>
+
+      {/* Older firmware does not report rest: no control then. */}
+      {(!settings || v.rest !== undefined) && (
+        <Group id="power" title={t('device.power')}>
+          {slider('rest')}
+          <p className="text-sm text-muted-foreground">{t('device.restNote')}</p>
+        </Group>
+      )}
     </>
   );
 }

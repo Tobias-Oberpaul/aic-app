@@ -9,7 +9,8 @@ Companion icons for browser and desktop resources.
 - [`favicon.svg`](favicon.svg) — Browser icon.
 - [`icon-1024.png`](icon-1024.png) — White Companion mark for dark desktop surfaces.
 - [`icon-light.png`](icon-light.png) — Black Companion mark for light desktop surfaces.
-- [`kit.ico`](kit.ico) and [`kit.icns`](kit.icns) — Native icons for the desktop app launcher.
+- [`icon-macos.png`](icon-macos.png) — Black Companion mark on a white rounded tile for the macOS Dock.
+- [`kit.ico`](kit.ico) and [`kit.icns`](kit.icns) — Native icons for the Windows shortcut and the macOS app bundle.
 
 ## How it fits together
 
@@ -26,5 +27,6 @@ Generate the launcher icons with [brand_icon.py](https://github.com/Tobias-Oberp
 - Group [favicon](favicon-documentation.md) — Browser icon.
 - Group [icon-1024](icon-1024-documentation.md) — High-resolution desktop icon.
 - Group [icon-light](icon-light-documentation.md) — Black Companion mark for light desktop surfaces.
+- Group [icon-macos](icon-macos-documentation.md) — macOS app icon: the black Companion mark on a white rounded tile.
 - Group [kit](kit-documentation.md) — Native icons for the desktop app launcher.
 <!-- resource-bound:index:end -->

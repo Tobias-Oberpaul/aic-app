@@ -22,4 +22,5 @@ Provide local agent integration, speech processing and bridge support.
 - Topic [hooks](hooks-documentation.md) — Agent hooks and policy
 - Topic [python-bridge](python-bridge-documentation.md) — Standalone Python bridge
 - Topic [voice](voice-documentation.md) — Standalone speech processing
+- Directory [kiro-voice-extension/](kiro-voice-extension/kiro-voice-extension-documentation.md) — Kiro IDE extension that puts push-to-talk prompts from the AI Companion into the open chat.
 <!-- resource-bound:index:end -->

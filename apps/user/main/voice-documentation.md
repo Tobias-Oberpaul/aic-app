@@ -19,7 +19,7 @@ The ESP offers a capture, the bridge accepts it, and audio is transcribed locall
 - Automatic selection prefers the latest recognized agent to request approval.
   With no recent match, the first available configured agent is used. A choice
   in the User App can override automatic selection.
-- Kiro uses ACP. Claude Code and Codex receive a text prompt through stdin
+- The Kiro IDE receives prompts through its companion extension, ACP editors through the proxy. Claude Code and Codex receive a text prompt through stdin
   after local Whisper transcription. The app uses its own working directories,
   so this workflow does not resume a chat already open in an agent client.
 - The model and runtime are discovered separately from the desktop EXE.
@@ -48,9 +48,18 @@ it is still loaded before sending the Whisper transcript on release. A
 turn/start acknowledgment with a turn ID signals acceptance. Without a shared
 endpoint, the User App displays no connected chat.
 
+## Kiro IDE chat delivery
+
+The app installs the AI Companion Voice extension into the Kiro IDE. Each open Kiro window
+then appears as a target under its workspace name. The transcript goes into that window's
+current chat session through Kiro's own chat command and shows up in the history like a
+typed message. You can keep typing in the same chat. See
+[kiro-ide-chat-voice](kiro-ide-chat-voice-documentation.md) for discovery, security and
+installation.
+
 ## Kiro ACP chat delivery
 
-Configure an ACP-compatible editor to launch
+For ACP-compatible editors other than the Kiro IDE, configure the editor to launch
 `node /path/to/kiro-acp-proxy.mjs /path/to/kiro-cli` as its agent command.
 Give the editor process and the User App the same `AIC_KIRO_ACP_PORT` and
 `AIC_KIRO_ACP_TOKEN` (use a randomly generated secret with at least 24
@@ -59,7 +68,7 @@ editor identifies the live session. Companion observes this session, pins its
 ID at button press and sends the transcript on release. The receipt is returned
 after Kiro completes the prompt with `end_turn`.
 
-The native Kiro app requires its own live integration. Rendering an injected
+Rendering an injected
 user message depends on the external editor. Each successful editor prompt makes
 its session selectable. Configure multiple proxy instances with distinct ports
 and give the User App a comma-separated AIC_KIRO_ACP_PORTS value.

@@ -191,6 +191,8 @@ async function ensureBridge() {
 // Transport and voice handlers from the settings (config.cjs).
 const { LoopbackChatVoice } = require('./loopback-chat-voice.cjs');
 const { CodexChatVoice, localEndpoint } = require('./codex-chat-voice.cjs');
+const { KiroIdeChatVoice } = require('./kiro-ide-chat-voice.cjs');
+const { ensureKiroExtension } = require('./kiro-extension.cjs');
 
 function bridgeOptions() {
   const c = config.effective();
@@ -213,6 +215,8 @@ function bridgeOptions() {
     const whisper = new voice.Whisper({ cli: c.whisperCli, model: c.whisperModel, log, audioContext: null, timeoutMs: 600_000 });
     const chats = [new CodexChatVoice({ endpoint, findExecutable: config.findCodexExecutable, log })];
     for (const options of localAdapters) chats.push(new LoopbackChatVoice(options));
+    // Kiro IDE windows with the AI Companion Voice extension (kiro-extension.cjs).
+    chats.push(new KiroIdeChatVoice({ dir: path.join(app.getPath('userData'), 'kiro-windows') }));
     opts.voice.agent = new voice.ChatVoice({ chats, whisper, log, selected: c.voiceChatSelection,
       onSelection: (voiceChatSelection) => config.save({ voiceChatSelection }),
     });
@@ -286,6 +290,8 @@ async function settingsLoop() {
 // ---- window -------------------------------------------------------------------
 
 function appIcon() {
+  // macOS: white rounded tile like the other Dock apps, in both appearances.
+  if (process.platform === 'darwin') return path.join(BRAND_DIR, 'icon-macos.png');
   return path.join(BRAND_DIR, nativeTheme.shouldUseDarkColors ? 'icon-1024.png' : 'icon-light.png');
 }
 
@@ -492,6 +498,10 @@ if (!SMOKE && !app.requestSingleInstanceLock()) {
     healthLoop();
     settingsLoop();
     if (!SMOKE) {
+      // Voice prompts into the Kiro IDE chat need the small companion extension in Kiro.
+      if (config.effective().kiroVoice) {
+        ensureKiroExtension({ log }).catch((e) => log(`Kiro: extension not installed (${e.message})`));
+      }
       refreshRelease();
       releaseTimer = setInterval(refreshRelease, 4 * 60 * 60 * 1000);
     }

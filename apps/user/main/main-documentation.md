@@ -16,8 +16,10 @@ Related documentation [desktop runtime](desktop-runtime-documentation.md).
 - Group [config](config-documentation.md) — Manages settings and executable discovery.
 - Group [firmware-update](firmware-update-documentation.md) — Firmware update without a cable (POST /v1/firmware), see firmware OTA.
 - Group [hooks](hooks-documentation.md) — Document desktop agent hook setup in this area.
-- Group [kit-launcher](kit-launcher-documentation.md) — Manages Windows shortcuts and the macOS starter and LaunchAgent. Setup preserves the existing login preference.
-- Group [loopback-chat-voice](loopback-chat-voice-documentation.md) — Finds supported local Kiro and Claude connections and forwards prompts to their selected chats.
+- Group [kiro-extension](kiro-extension-documentation.md) — Packs the AI Companion Voice extension as a VSIX and installs it into the Kiro IDE.
+- Group [kiro-ide-chat-voice](kiro-ide-chat-voice-documentation.md) — Lists open Kiro IDE windows as voice targets and submits the transcript to the pinned window.
+- Group [kit-launcher](kit-launcher-documentation.md) — Manages Windows shortcuts and the macOS app bundle and LaunchAgent. Setup preserves the existing login preference.
+- Group [loopback-chat-voice](loopback-chat-voice-documentation.md) — Finds supported local Kiro ACP and Claude connections and forwards prompts to their selected chats.
 - Group [preload](preload-documentation.md) — Exposes the renderer-facing IPC API.
 - Group [releases](releases-documentation.md) — Checks the stable firmware feed and verifies OTA downloads.
 - Group [transports](transports-documentation.md) — Serial and BLE byte streams (BLE also writes update data).
