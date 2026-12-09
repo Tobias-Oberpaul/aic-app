@@ -5,7 +5,7 @@ Document device controls in Settings in this area.
 
 ## Contents
 
-- [`device.jsx`](device.jsx) — Transport choice, pairing help, appearance, audio and device reset.
+- [`device.jsx`](device.jsx) — Transport choice, pairing help, appearance, audio, battery rest time and device reset.
 - [`battery.jsx`](battery.jsx) — Battery charge in Overview and Connection and a low-charge warning throughout the app.
 - [`firmware.jsx`](firmware.jsx) — Compatible offers and manual firmware image selection in Updates.
 
@@ -18,3 +18,5 @@ under About and log. Local firmware selection is under manual installation.
 Battery telemetry is read-only and follows the connected device's bridge health.
 The firmware confirmation explains paced Bluetooth updates and offers USB
 as an option for simultaneous Bluetooth audio.
+
+The Battery group sets `rest`, the minutes asleep on battery before the display turns off (1–30, whole minutes). It is hidden when the firmware does not report `rest`. See [DEV-06](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/docs/requirements/device.md#dev-06).

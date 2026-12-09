@@ -1,0 +1,15 @@
+{
+  "name": "companion-voice",
+  "displayName": "AI Companion Voice",
+  "description": "Puts push-to-talk prompts from the AI Companion into the open Kiro chat.",
+  "version": "0.1.0",
+  "publisher": "ai-companion",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "extensionKind": ["ui"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {}
+}

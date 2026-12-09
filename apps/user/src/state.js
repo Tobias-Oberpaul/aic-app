@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 export const DEVICE = __DEVICE__;
 export const PARAM = Object.fromEntries(DEVICE.settings.map((p) => [p.name, p]));
 // UI step per setting: user values in steps of 5 (ui-design.md), look values finer.
-export const STEP = { brightness: 5, volume: 5, hue: 5, sat: 5, lum: 5, glow: 0.05, pitch: 2 };
+export const STEP = { brightness: 5, volume: 5, hue: 5, sat: 5, lum: 5, glow: 0.05, pitch: 2, rest: 1 };
 export const stepOf = (name) => STEP[name] ?? 0.05;
 export const PROTO_SETTINGS = 2;
 

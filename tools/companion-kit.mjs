@@ -55,7 +55,9 @@ async function main() {
     throw new Error('The app supports Windows x64 and macOS on Intel or Apple Silicon.');
   }
   if (!launch) return setup();
-  const electron = requireUser('electron');
+  const { createKitLauncher } = requireUser('./main/kit-launcher.cjs');
+  // macOS: start the named app bundle from setup so the Dock shows its name and icon.
+  const electron = createKitLauncher({ appDir, electron: requireUser('electron') }).program();
   execFileSync(electron, [appDir, '--source-kit', ...args.filter(arg => arg !== '--launch')],
     { cwd: appDir, stdio: 'inherit' });
 }

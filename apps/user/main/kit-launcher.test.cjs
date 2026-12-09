@@ -50,20 +50,43 @@ test('macOS registers the source launcher per user and preserves special charact
   const home = await profile(t);
   const appDir = path.join(home, "Companion & friends' checkout", 'apps', 'user');
   const electron = path.join(appDir, 'node_modules/electron/dist/Electron.app/Contents/MacOS/Electron');
-  const launcher = createKitLauncher({ home, appDir, electron, platform: 'darwin' });
+  const commands = [];
+  // Simulates cp, plutil and codesign so the test needs no real Electron.app.
+  const runCommand = async (command, args) => {
+    commands.push([command, ...args]);
+    if (command === 'cp') {
+      await fs.mkdir(path.join(args.at(-1), 'Contents/MacOS'), { recursive: true });
+      await fs.writeFile(path.join(args.at(-1), 'Contents/MacOS/Electron'), 'bin');
+    }
+  };
+  const launcher = createKitLauncher({ home, appDir, electron, platform: 'darwin', runCommand });
   const previousBundle = path.join(home, 'Applications', 'AI Companion Kit.app');
   const brand = path.resolve(appDir, '../../packages/brand');
   await fs.mkdir(previousBundle, { recursive: true });
   await fs.mkdir(brand, { recursive: true });
   await fs.writeFile(path.join(brand, 'kit.icns'), 'icon');
+  await fs.mkdir(appDir, { recursive: true });
+  await fs.writeFile(path.join(appDir, 'package.json'),
+    JSON.stringify({ name: 'ai-companion-app', productName: 'AI Companion', version: '1.2.3' }));
   const bundle = await launcher.createShortcut();
   assert.equal(path.basename(bundle), 'AI Companion App.app');
-  assert.match(await fs.readFile(path.join(bundle, 'Contents', 'Info.plist'), 'utf8'), /<string>AI Companion App<\/string>/);
+  assert.deepEqual(commands[0], ['cp', '-cR', path.resolve(electron, '../../..'), bundle + '.new']);
+  const info = path.join(bundle + '.new', 'Contents/Info.plist');
+  assert.deepEqual(commands.find(c => c[2] === 'CFBundleName'), ['plutil', '-replace', 'CFBundleName', '-string', 'AI Companion App', info]);
+  assert.deepEqual(commands.find(c => c[2] === 'CFBundleIdentifier').slice(4, 5), ['dev.ai-companion.kit.app']);
+  assert.deepEqual(commands.at(-1), ['codesign', '--force', '--deep', '--sign', '-', bundle + '.new']);
+  const app = path.join(bundle, 'Contents/Resources/app');
+  assert.equal(JSON.parse(await fs.readFile(path.join(app, 'package.json'), 'utf8')).version, '1.2.3');
+  assert.equal(await fs.readFile(path.join(app, 'main.cjs'), 'utf8'),
+    `'use strict';\nrequire(${JSON.stringify(path.join(appDir, 'main', 'main.cjs'))});\n`);
+  assert.equal(await fs.readFile(path.join(bundle, 'Contents/Resources/kit.icns'), 'utf8'), 'icon');
   await assert.rejects(fs.stat(previousBundle), { code: 'ENOENT' });
+  assert.equal(launcher.program(), path.join(bundle, 'Contents/MacOS/Electron'));
   assert.equal(await launcher.setOpenAtLogin(true), true);
   const file = path.join(home, 'Library/LaunchAgents/dev.ai-companion.kit.plist');
   const plist = await fs.readFile(file, 'utf8');
   assert.match(plist, /Companion &amp; friends' checkout/);
+  assert.match(plist, /AI Companion App\.app\/Contents\/MacOS\/Electron/);
   assert.match(plist, /<string>--source-kit<\/string><string>--hidden<\/string>/);
   assert.equal(await launcher.setOpenAtLogin(false), false);
   await assert.rejects(fs.stat(file), { code: 'ENOENT' });

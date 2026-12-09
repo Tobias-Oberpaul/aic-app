@@ -11,6 +11,7 @@ const SECTIONS = [
   ['connection', 'voice.connection'],
   ['appearance', 'device.appearance'],
   ['sound', 'device.sound'],
+  ['power', 'device.power'],
   ['general', 'settings.general'],
   ['updates', 'updates.title'],
 ];
