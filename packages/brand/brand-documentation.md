@@ -15,7 +15,7 @@ Companion icons for browser and desktop resources.
 ## How it fits together
 
 Asset references are bundled by the apps. Check both desktop packaging and Creator favicon after changes.
-Generate the launcher icons with [brand_icon.py](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/enclosure/tools/brand_icon.py).
+Generate the launcher icons with [brand_icon.py](https://github.com/Tobias-Oberpaul/ai-companion/blob/main/enclosure/tools/brand_icon.py).
 
 - `README.md` — Provides the local entry points and task routes.
 

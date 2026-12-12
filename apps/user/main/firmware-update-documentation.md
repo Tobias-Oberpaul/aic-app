@@ -8,4 +8,4 @@ Related documentation [bridge](bridge-documentation.md).
 
 [Local navigation](main-documentation.md)
 
-[REL-04](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/docs/requirements/delivery.md#rel-04) governs firmware offers and confirmation.
+[REL-04](https://github.com/Tobias-Oberpaul/ai-companion/blob/main/docs/requirements/delivery.md#rel-04) governs firmware offers and confirmation.

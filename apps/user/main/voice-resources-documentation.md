@@ -8,7 +8,7 @@ Temporarily release local Whisper models for an external GPU producer.
 - `voice.cjs` unloads a Whisper server, blocks transcription and CLI fallback while paused, and restores a previously started service.
 - `bridge.cjs` serves the machine-local protocol and reports its paused state in health.
 
-The confirmed behavior is [AG-12](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/docs/requirements/agents.md#ag-12). Storyteller consumes the protocol around its owned GPU worker; application settings and chat selection are preserved.
+The confirmed behavior is [AG-12](https://github.com/Tobias-Oberpaul/ai-companion/blob/main/docs/requirements/agents.md#ag-12). Storyteller consumes the protocol around its owned GPU worker; application settings and chat selection are preserved.
 
 ## Protocol and lifecycle
 
