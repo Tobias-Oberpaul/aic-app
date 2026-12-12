@@ -395,6 +395,7 @@ function registerIpc() {
     if (!bridge.COMMANDS.has(name)) return { ok: false, error: 'unknown command' };
     return bridgeResult(await client.post('/v1/command', { command: name }));
   });
+  handle('aic:pairAnother', async () => bridgeResult(await client.post('/v1/pair', {})));
   handle('aic:hooks', (action) => {
     if (action === 'install') return hooks.install();
     if (action === 'uninstall') return hooks.uninstall();

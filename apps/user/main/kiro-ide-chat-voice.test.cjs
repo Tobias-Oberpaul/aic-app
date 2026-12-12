@@ -90,7 +90,10 @@ test('extension publishes its endpoint and forwards prompts to the Kiro chat com
   const adapter = new KiroIdeChatVoice({ dir });
   t.after(() => adapter.close());
   assert.equal(await adapter.submitPrompt(windows[0].id, '  Mach weiter  '), true);
-  assert.deepEqual(commands, [['kiroAgent.focusChatInput', { prompt: 'Mach weiter', reference: '', submit: true, ensureSession: true }]]);
+  assert.deepEqual(commands, [
+    ['kiroAgent.focusChatInput', { prompt: 'Mach weiter', reference: '', ensureSession: true }],
+    ['kiroAgent.focusChatInput', { reference: '', submit: true, ensureSession: true }],
+  ]);
   extension.deactivate();
   assert.equal(readWindows(dir).length, 0);
 });

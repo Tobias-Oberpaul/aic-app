@@ -1,4 +1,5 @@
-// Agents: Kiro hooks, approval mode and the policy for risky commands.
+// Connections: the Companion link, connected computers, and the agents (voice targets,
+// approval mode, Kiro hooks and the policy for risky commands).
 import React, { useEffect, useId, useState } from 'react';
 import { Button } from '@ui/components/ui/button';
 import { Label } from '@ui/components/ui/label';
@@ -6,7 +7,7 @@ import { SelectRow, SliderRow, SwitchRow } from '@ui/components/fields';
 import { useI18n } from '../i18n.jsx';
 import { settingsProblem, useDeviceSettings } from '../state.js';
 import { Disclosure, Fact, Group, Message, PageTitle } from '../layout.jsx';
-import { ProblemMessage } from './device.jsx';
+import { ConnectionGroup, DevicesGroup, ProblemMessage } from './device.jsx';
 import { AgentVoiceGroups } from './voice.jsx';
 
 function KiroHooks() {
@@ -96,12 +97,13 @@ function Policy() {
   );
 }
 
-export function AgentsPage({ state }) {
+export function ConnectionsPage({ state }) {
   const { t } = useI18n();
   return (
     <>
-      <PageTitle>{t('nav.agents')}</PageTitle>
-      {state.bridge.kind === 'external' && <Message>{t('voice.external')}</Message>}
+      <PageTitle>{t('nav.connections')}</PageTitle>
+      <DevicesGroup state={state} />
+      <ConnectionGroup state={state} />
       <AgentVoiceGroups state={state} />
       <Approvals state={state} />
       <Group>

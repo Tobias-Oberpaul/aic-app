@@ -1,7 +1,7 @@
 // The user's settings of the companion. Changes are live on the device while dragging and
 // stored there (NVS), like changes in the device menu. Changes on the device show up here.
 import React, { useEffect, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Laptop, Mic, Plus, RotateCcw } from 'lucide-react';
 import { Button } from '@ui/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@ui/components/ui/dialog';
 import { SelectRow, SliderRow, SwitchRow } from '@ui/components/fields';
@@ -53,7 +53,88 @@ export function ConnectionGroup({ state }) {
       {transport && transport !== 'usb' && !(h?.connected && h.port?.startsWith('BLE:')) &&
         <Disclosure title={t('device.pairing')}><p className="text-sm text-muted-foreground">{t('voice.bluetoothNote')}</p></Disclosure>}
       {error && <Message tone="error">{t('device.connectionSettingsFailed')}</Message>}
-      <BatteryStatus state={state} />
+    </Group>
+  );
+}
+
+// The computers connected to the Companion, as tiles. Firmware 0.1.4+ lists all of them
+// in its pong; older firmware only tells us about this computer.
+const PAIR_MS = 90_000;
+
+function DeviceTile({ host, transport }) {
+  const { t } = useI18n();
+  return (
+    <li className={`grid min-h-32 content-between gap-3 rounded-lg border p-4 ${host.self ? 'border-foreground/40 bg-accent/40' : ''}`}>
+      <div className="flex items-start justify-between gap-2">
+        <Laptop aria-hidden="true" className="h-6 w-6 text-muted-foreground" />
+        {host.voice && (
+          <span className="flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium">
+            <Mic aria-hidden="true" className="h-3 w-3" />{t('connections.voice')}
+          </span>
+        )}
+      </div>
+      <div className="grid gap-0.5">
+        <p className="truncate text-sm font-semibold" title={host.name}>{host.name || t('connections.unnamed')}</p>
+        <p className="text-xs text-muted-foreground">
+          {[host.self ? t('connections.thisComputer') : null, transport, t('connections.chats', { n: host.chats })]
+            .filter(Boolean).join(' · ')}
+        </p>
+      </div>
+    </li>
+  );
+}
+
+function PairTile() {
+  const { t } = useI18n();
+  const [until, setUntil] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!until) return undefined;
+    const timer = setInterval(() => { tick((n) => n + 1); if (Date.now() >= until) setUntil(0); }, 1000);
+    return () => clearInterval(timer);
+  }, [until]);
+  const open = until > Date.now();
+  const start = async () => {
+    setFailed(false);
+    const r = await window.aic.pairAnother().catch(() => ({ ok: false }));
+    if (r?.ok === false) setFailed(true);
+    else setUntil(Date.now() + PAIR_MS);
+  };
+  return (
+    <li className="grid">
+      <button type="button" onClick={start} disabled={open} aria-live="polite"
+              className="grid min-h-32 content-between gap-3 rounded-lg border border-dashed p-4 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-default disabled:hover:bg-transparent">
+        <Plus aria-hidden="true" className="h-6 w-6 text-muted-foreground" />
+        <span className="grid gap-0.5">
+          <span className="text-sm font-semibold">{t('device.pairAnother')}</span>
+          <span className="text-xs text-muted-foreground">
+            {failed ? t('connections.pairFailed')
+              : open ? t('connections.pairOpen', { s: Math.ceil((until - Date.now()) / 1000) })
+                : t('connections.pairHint')}
+          </span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+export function DevicesGroup({ state }) {
+  const { t } = useI18n();
+  const h = state.health;
+  if (!h?.connected) return null;
+  const bluetooth = h.port?.startsWith('BLE:');
+  const hosts = h.hosts?.length ? h.hosts : [{
+    name: h.computer ?? '', self: true, voice: !!h.voiceChat, chats: h.voiceChatOptions?.length ?? 0,
+  }];
+  const transport = (host) => (host.self ? t(bluetooth ? 'home.bluetooth' : 'home.usb') : t('home.bluetooth'));
+  return (
+    <Group id="devices" title={t('connections.devices')}>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+        {hosts.map((host, i) => <DeviceTile key={`${host.name}-${i}`} host={host} transport={transport(host)} />)}
+        {bluetooth && hosts.length < 3 && <PairTile />}
+      </ul>
+      {hosts.length > 1 && <p className="text-sm text-muted-foreground">{t('connections.voiceNote')}</p>}
     </Group>
   );
 }
@@ -128,13 +209,14 @@ export function DeviceSettings({ state }) {
                    onChange={(on) => change({ muted: on })} />
       </Group>
 
-      {/* Older firmware does not report rest: no control then. */}
-      {(!settings || v.rest !== undefined) && (
-        <Group id="power" title={t('device.power')}>
+      <Group id="power" title={t('device.power')}>
+        <BatteryStatus state={state} />
+        {/* Older firmware does not report rest: no control then. */}
+        {(!settings || v.rest !== undefined) && <>
           {slider('rest')}
           <p className="text-sm text-muted-foreground">{t('device.restNote')}</p>
-        </Group>
-      )}
+        </>}
+      </Group>
     </>
   );
 }

@@ -7,7 +7,7 @@ Render device controls, status, agents and settings.
 ## Navigation
 
 - Parent directory [src/](../src-documentation.md)
-- Group [agents](agents-documentation.md) — Document agent settings page in this area.
+- Group [agents](agents-documentation.md) — Connections page: the Companion link, connected computers and the agents (voice targets, approvals, Kiro setup).
 - Group [app-page](app-page-documentation.md) — Settings layout, section shortcuts, language, app theme, autostart and diagnostics.
 - Group [battery](battery-documentation.md) — Battery charge in Overview and Connection and a low-charge warning throughout the app.
 - Group [device](device-documentation.md) — Document device controls in Settings in this area.

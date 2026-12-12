@@ -15,6 +15,7 @@ const path = require('node:path');
 
 const MAX_BODY = 64 * 1024;
 const MAX_PROMPT = 8000;
+const SUBMIT_DELAY_MS = 250;   // one chat render after the text is in
 
 function endpointDir() {
   const home = os.homedir();
@@ -88,11 +89,16 @@ function activate(context) {
       const text = typeof body?.text === 'string' ? body.text.trim() : '';
       if (body?.sessionId !== id || !text || text.length > MAX_PROMPT) return reply(res, 400, { error: 'prompt' });
       try {
-        // Kiro's chat command: current session (a new one if none is open), text submitted.
+        // Kiro's chat command: current session (a new one if none is open).
         // An empty reference keeps Kiro from attaching the editor selection as Cmd+L would.
         // A draft already in the input is kept; the prompt is appended and sent with it.
         await vscode.commands.executeCommand('kiroAgent.focusChatInput',
-          { prompt: text, reference: '', submit: true, ensureSession: true });
+          { prompt: text, reference: '', ensureSession: true });
+        // Submit separately: in an open session the chat checks "input empty" from its last
+        // render, so a submit in the same call as the text is dropped (Kiro 1.5.49).
+        await new Promise((resolve) => setTimeout(resolve, SUBMIT_DELAY_MS));
+        await vscode.commands.executeCommand('kiroAgent.focusChatInput',
+          { reference: '', submit: true, ensureSession: true });
         reply(res, 200, { sessionId: id, receipt: crypto.randomUUID() });
       } catch {
         reply(res, 502, { error: 'kiro' });

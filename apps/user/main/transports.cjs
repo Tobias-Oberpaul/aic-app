@@ -96,7 +96,6 @@ async function openBluetooth(address, log, { adapter = loadNoble(), platform = p
     const onFind = (p) => {
       if (address && ![p.id, p.address].some((a) => String(a).toLowerCase() === address.toLowerCase())) return;
       const adv = p.advertisement;
-      if (windows && adv?.localName === 'AI Companion Pair') return;
       // Windows can expose the scan response without its service UUID. The
       // name identifies a candidate, but GATT discovery and the AIC1 read verify it.
       if (!windows || adv?.serviceUuids?.includes(BLE_SERVICE) || adv?.localName === 'AI Companion') done(p);

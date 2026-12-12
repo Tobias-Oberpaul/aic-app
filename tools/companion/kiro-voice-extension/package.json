@@ -2,7 +2,7 @@
   "name": "companion-voice",
   "displayName": "AI Companion Voice",
   "description": "Puts push-to-talk prompts from the AI Companion into the open Kiro chat.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "ai-companion",
   "private": true,
   "license": "UNLICENSED",
