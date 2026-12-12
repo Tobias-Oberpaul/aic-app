@@ -160,6 +160,7 @@
   "voice.noChat": "No chat connected",
   "voice.chatDetected": "Codex chat detected. The connection for sending is unavailable.",
   "voice.chatSubmitted": "The agent accepted the voice prompt.",
+  "voice.gpuPaused": "Speech recognition is temporarily paused while another local task uses the GPU. It will resume automatically.",
   "voice.cudaWarming": "Whisper is preparing the GPU in the background.",
   "voice.downloadModel": "Download large-v3 speech model (3.1 GB)",
   "voice.cancelModelDownload": "Cancel download",

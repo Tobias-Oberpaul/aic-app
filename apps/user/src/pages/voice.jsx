@@ -52,6 +52,7 @@ export function AgentVoiceGroups({ state }) {
   return (
     <>
       <Group title={t('voice.agents')}>
+        {state.health?.voiceGpuPaused && <Message>{t('voice.gpuPaused')}</Message>}
         <dl>
           <Fact label={t('voice.chatConnection')}>{state.health?.voiceChat?.name || t('voice.noChat')}</Fact>
         </dl>
@@ -59,7 +60,7 @@ export function AgentVoiceGroups({ state }) {
           value={selectedChat} options={chatOptions} onChange={selectChat} />}
         {chatError && <Message tone="error">{t('voice.chatSelectionFailed')}</Message>}
         {!state.health?.voiceChat && <Message>{t(state.health?.detectedChat ? 'voice.chatDetected' : 'voice.chatUnavailable')}</Message>}
-        {state.health?.voiceChat && <p className="text-sm text-muted-foreground">{t('voice.holdToSpeak')}</p>}
+        {state.health?.voiceChat && !state.health?.voiceGpuPaused && <p className="text-sm text-muted-foreground">{t('voice.holdToSpeak')}</p>}
         {state.health?.voice && <Message tone={state.health.voice.phase === 'error' ? 'error' : undefined}>
           {state.health.voice.agent} · {t(state.health.voice.phase === 'done' ? 'voice.chatSubmitted' : `voice.phase.${state.health.voice.phase}`)}
         </Message>}

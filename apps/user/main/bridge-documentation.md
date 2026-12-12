@@ -43,3 +43,7 @@ Voice: the bridge answers each capture offer with `"codec":"ima"` and decodes `a
 `/v1/pair` (POST) opens pairing on the Companion for another computer while this one stays connected (firmware 0.1.4+). `chat_target` includes `age`, the ms since the target chat was last used, so the Companion can send push-to-talk to the computer used most recently.
 
 The bridge sends `hello` with this computer's name. The pong's `hosts` list (name, `self`, `voice`, `chats`) appears as `hosts` in `/v1/health`.
+
+## Speech GPU resource API
+
+The built-in bridge exposes the versioned `/v1/voice/gpu` status and renewable acquisition/renewal/release routes. These operate independently of device transport pause. See [voice GPU resources](voice-resources-documentation.md) for the protocol and validation.

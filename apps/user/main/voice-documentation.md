@@ -226,3 +226,7 @@ A shared server or incompatible schema can still use the Stop hook.
 selection, the working state, chat switching and notification deduplication.
 
 [AG-02–AG-10](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/docs/requirements/agents.md#ag-02) govern voice routing, chat delivery and latency.
+
+## Temporary GPU handoff
+
+Whisper can unload temporarily for Storyteller without changing the saved voice configuration. See [voice GPU resources](voice-resources-documentation.md) for the loopback lease protocol, busy protection, restoration and verification, implementing central requirement [AG-12](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/docs/requirements/agents.md#ag-12).

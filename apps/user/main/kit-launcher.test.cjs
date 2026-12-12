@@ -86,7 +86,7 @@ test('macOS registers the source launcher per user and preserves special charact
   const file = path.join(home, 'Library/LaunchAgents/dev.ai-companion.kit.plist');
   const plist = await fs.readFile(file, 'utf8');
   assert.match(plist, /Companion &amp; friends' checkout/);
-  assert.match(plist, /AI Companion App\.app\/Contents\/MacOS\/Electron/);
+  assert.ok(plist.includes(`<string>${launcher.program()}</string>`));
   assert.match(plist, /<string>--source-kit<\/string><string>--hidden<\/string>/);
   assert.equal(await launcher.setOpenAtLogin(false), false);
   await assert.rejects(fs.stat(file), { code: 'ENOENT' });
