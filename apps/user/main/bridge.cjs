@@ -43,7 +43,7 @@ const asciiJson = (obj) => JSON.stringify(obj).replace(/[\u007f-\uffff]/g,
   (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
 class Device extends EventEmitter {
-  // transport: 'auto' (Bluetooth first, then USB, like bridge.py), 'usb' or 'ble'.
+  // transport: 'auto' (USB first, then Bluetooth), 'usb' or 'ble'.
   // voice: { commands, agent } handlers for voice_* lines (voice.cjs), both optional.
   constructor(log, { transport = 'auto', bluetoothAddress = null, voice = {} } = {}) {
     super();
@@ -81,6 +81,11 @@ class Device extends EventEmitter {
         try { this.voice.agent?.notifyAgentStatus((message) => this.send(message)); }
         catch (e) { this.log(`agent status: ${e.message}`); }
       }
+      if (this.transport === 'auto' && this.path?.startsWith('BLE:') && !this.busyForHandoff()) {
+        this.opening = true;
+        try { await this.preferUsb(); } catch (e) { this.log(`USB discovery: ${e.message}`); }
+        finally { this.opening = false; }
+      }
       return;
     }
     this.opening = true;
@@ -89,14 +94,14 @@ class Device extends EventEmitter {
   }
 
   async open() {
-    let stream = null;
-    if (this.transport !== 'usb') {
+    let stream = this.transport !== 'ble' ? await this.openUsb() : null;
+    if (!stream && !this.paused && this.transport !== 'usb') {
       try {
         const r = await transports.openBluetooth(this.bluetoothAddress, this.log);
         if (r && r.error) {
           if (this.bleNote !== r.error) {
             this.bleNote = r.error;
-            this.log(this.transport === 'auto' ? `${r.error}; trying USB` : r.error);
+            this.log(r.error);
           }
         } else {
           stream = r;
@@ -105,18 +110,16 @@ class Device extends EventEmitter {
         this.log(`Bluetooth: ${e.message}`);
       }
     }
-    if (!stream && !this.paused && this.transport !== 'ble') {
-      const now = Date.now();
-      for (const [p, t] of this.ignored) if (t <= now) this.ignored.delete(p);
-      const path = await transports.findSerial(this.ignored);
-      if (path) stream = await transports.openSerial(path);
-    }
     if (!stream) return;
     if (this.paused) { stream.close(); return; }
+    this.attach(stream);
+  }
+
+  attach(stream) {
     this.stream = stream;
     this.path = stream.port;
     this.buf = Buffer.alloc(0);
-    stream.on('data', (chunk) => this.onData(chunk));
+    stream.on('data', (chunk) => { if (this.stream === stream) this.onData(chunk); });
     stream.on('close', () => {
       if (this.stream !== stream) return;
       this.log('device disconnected');
@@ -126,6 +129,66 @@ class Device extends EventEmitter {
     stream.on('error', (e) => this.log(`connection error: ${e.message}`));
     this.log(`opened ${stream.port}, waiting for the companion`);
     this.verify(stream);
+  }
+
+  async openUsb() {
+    const now = Date.now();
+    for (const [p, t] of this.ignored) if (t <= now) this.ignored.delete(p);
+    let path;
+    try {
+      path = await transports.findSerial(this.ignored);
+      return path ? await transports.openSerial(path) : null;
+    }
+    catch (e) {
+      if (path) this.ignored.set(path, Date.now() + IGNORE_MS);
+      this.log(`USB: ${e.message}`);
+      return null;
+    }
+  }
+
+  busyForHandoff() {
+    return this.update.busy() || this.waiters.size > 0 || this.info.pending > 0 ||
+      this.voice.commands?.session != null || this.voice.commands?.processing ||
+      this.voice.agent?.recording || this.voice.agent?.busy;
+  }
+
+  async preferUsb() {
+    const previous = this.stream;
+    const candidate = await this.openUsb();
+    if (!candidate) return;
+    if (this.paused || this.stream !== previous || this.busyForHandoff()) { candidate.close(); return; }
+    // Keep Bluetooth usable until the candidate answers the Companion protocol.
+    this.usbCandidate = candidate;
+    const verified = await new Promise(resolve => {
+      let buffer = '', settled = false;
+      const finish = ok => {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        candidate.removeListener('data', data); candidate.removeListener('close', closed);
+        candidate.removeListener('error', closed); resolve(ok);
+      };
+      const data = chunk => {
+        buffer += chunk.toString('utf8');
+        let nl;
+        while ((nl = buffer.indexOf('\n')) >= 0) {
+          const line = buffer.slice(0, nl); buffer = buffer.slice(nl + 1);
+          const at = line.indexOf(PREFIX);
+          if (at >= 0) try { if (JSON.parse(line.slice(at + PREFIX.length)).t === 'pong') finish(true); } catch {}
+        }
+        if (buffer.length > 8192) buffer = '';
+      };
+      const closed = () => finish(false);
+      const timer = setTimeout(closed, 2000);
+      candidate.on('data', data); candidate.once('close', closed); candidate.once('error', closed);
+      try { candidate.write(Buffer.from(PREFIX + '{"t":"ping"}\n')); } catch { closed(); }
+    });
+    this.usbCandidate = null;
+    if (!verified || this.paused || this.stream !== previous || this.busyForHandoff()) {
+      if (!verified) this.ignored.set(candidate.port, Date.now() + IGNORE_MS);
+      candidate.close(); return;
+    }
+    this.log('USB companion verified; switching from Bluetooth');
+    this.close(); this.attach(candidate);
   }
 
   // Plugged in: the board may still be booting. Ping a few times; a port that
@@ -152,6 +215,7 @@ class Device extends EventEmitter {
   }
 
   close() {
+    this.usbCandidate?.close();
     const stream = this.stream;
     this.stream = null;
     this.lastPongAt = -Infinity;

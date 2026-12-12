@@ -25,34 +25,16 @@ export function ProblemMessage({ problem, state }) {
 
 export function ConnectionGroup({ state }) {
   const { t } = useI18n();
-  const [transport, setTransport] = useState(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    window.aic.getConfig().then((cfg) => setTransport(cfg.transport)).catch(() => setError(true));
-  }, []);
-  const changeTransport = async (value) => {
-    setSaving(true);
-    setError(false);
-    try { setTransport((await window.aic.setConfig({ transport: value })).transport); }
-    catch { setError(true); }
-    finally { setSaving(false); }
-  };
   const h = state.health;
   return (
     <Group id="connection" title={t('voice.connection')}>
-      {transport && <fieldset disabled={saving} className="min-w-0">
-        <SelectRow label={t('voice.transport')} value={transport}
-          options={['auto', 'usb', 'ble'].map((value) => [value, t(`transport.${value}`)])}
-          onChange={changeTransport} />
-      </fieldset>}
+      <p className="text-sm text-muted-foreground">{t('device.automaticConnection')}</p>
       {h?.connected && <dl>
         <Fact label={t('device.currentConnection')}>{t(h.port?.startsWith('BLE:') ? 'home.bluetooth' : 'home.usb')}</Fact>
       </dl>}
       {state.bridge.kind === 'external' && <Message>{t('voice.external')}</Message>}
-      {transport && transport !== 'usb' && !(h?.connected && h.port?.startsWith('BLE:')) &&
+      {!(h?.connected && h.port?.startsWith('BLE:')) &&
         <Disclosure title={t('device.pairing')}><p className="text-sm text-muted-foreground">{t('voice.bluetoothNote')}</p></Disclosure>}
-      {error && <Message tone="error">{t('device.connectionSettingsFailed')}</Message>}
     </Group>
   );
 }

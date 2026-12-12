@@ -64,9 +64,6 @@ export function AgentVoiceGroups({ state }) {
         {state.health?.voice && <Message tone={state.health.voice.phase === 'error' ? 'error' : undefined}>
           {state.health.voice.agent} · {t(state.health.voice.phase === 'done' ? 'voice.chatSubmitted' : `voice.phase.${state.health.voice.phase}`)}
         </Message>}
-      </Group>
-
-      <Group title={t('voice.commands')}>
         {s?.whisperRuntime && !s.whisperModel && <div className="flex flex-wrap items-center gap-3">
           {downloading ? <>
             <progress className="grow" max="100" value={download.percent} aria-label={t('voice.downloadModel')} />
@@ -78,10 +75,7 @@ export function AgentVoiceGroups({ state }) {
         </div>}
         {(download?.failed || modelRequestError) && <Message tone="error">{t('voice.modelDownloadFailed')}</Message>}
         {configError && <Message tone="error">{t('voice.configFailed')}</Message>}
-        {cfg && <SwitchRow label={t('voice.commandsOn')} checked={cfg.voiceCommands} disabled={busy || !s?.whisper}
-                   onChange={(on) => save({ voiceCommands: on })} />}
-        {s && <p className="text-sm text-muted-foreground">{t(s.voiceCommands ? 'voice.commandsHow' : 'voice.commandsDevice')}</p>}
-        {(s || measurements.length > 0) && <Disclosure title={t('voice.diagnostics')}>
+        <Disclosure title={t('voice.diagnostics')}>
           {s && <dl>
             <Fact label="Whisper">{found(s.whisperRuntime, cfg.whisperCli)}</Fact>
             <Fact label={t('voice.model')}>{found(s.whisperModel, cfg.whisperModel)}</Fact>
@@ -114,7 +108,14 @@ export function AgentVoiceGroups({ state }) {
               </table>
             </div>
           </>}
-        </Disclosure>}
+        </Disclosure>
+      </Group>
+
+      <Group title={t('voice.commands')}>
+        <p className="text-sm text-muted-foreground">{t('voice.commandsIntro')}</p>
+        <SwitchRow label={t('voice.commandsOn')} checked={!!cfg?.voiceCommands} disabled={busy || !s?.whisper}
+                   onChange={(on) => save({ voiceCommands: on })} />
+        <p className="text-sm text-muted-foreground">{t(s?.voiceCommands ? 'voice.commandsHow' : 'voice.commandsDevice')}</p>
       </Group>
     </>
   );

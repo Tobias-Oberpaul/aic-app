@@ -9,6 +9,7 @@ The `/v1/health` response passes on battery telemetry from the device's
 ## Contents
 
 - [`bridge.cjs`](bridge.cjs) — Loopback HTTP API, protocol routing and connection lifecycle.
+- `bridge.test.cjs` — USB-first discovery, verified hotplug handoff, Bluetooth fallback and interruption guards.
 - [`client.cjs`](client.cjs) — Loopback HTTP client.
 - [`transports.cjs`](transports.cjs) — Serial and BLE byte streams (BLE also writes update data).
 - [`firmware-update.cjs`](firmware-update.cjs) — Firmware update without a cable (`POST /v1/firmware`), see [firmware OTA](https://github.com/Tobias-Oberpaul/ai-companion/blob/main/firmware/main/ota-documentation.md).
@@ -47,3 +48,5 @@ The bridge sends `hello` with this computer's name. The pong's `hosts` list (nam
 ## Speech GPU resource API
 
 The built-in bridge exposes the versioned `/v1/voice/gpu` status and renewable acquisition/renewal/release routes. These operate independently of device transport pause. See [voice GPU resources](voice-resources-documentation.md) for the protocol and validation.
+
+The desktop app always connects automatically: USB first, then Bluetooth. While using Bluetooth, the bridge checks for USB and probes a candidate with the Companion ping protocol before closing the live link. Failed candidates are ignored for 60 seconds; serial discovery/open failures retain Bluetooth fallback. Pending approvals (local waiters or firmware pending count), OTA, voice capture and speech processing defer handoff, including actions starting during the probe. Stop/disconnect closes an outstanding probe. Unplugging USB resumes normal discovery. Internal explicit transport modes remain available to bridge tooling, but the app config normalizes old single-transport preferences to auto. Real USB/Bluetooth hotplug on hardware still needs a device check.
