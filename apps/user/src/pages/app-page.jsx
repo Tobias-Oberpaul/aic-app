@@ -5,10 +5,9 @@ import { SelectRow, SwitchRow } from '@ui/components/fields';
 import { loadPref, savePref, useI18n } from '../i18n.jsx';
 import { Disclosure, Fact, Group, Message, PageTitle } from '../layout.jsx';
 import { CompanionUpdates } from './updates.jsx';
-import { ConnectionGroup, DeviceReset, DeviceSettings } from './device.jsx';
+import { DeviceReset, DeviceSettings } from './device.jsx';
 
 const SECTIONS = [
-  ['connection', 'voice.connection'],
   ['appearance', 'device.appearance'],
   ['sound', 'device.sound'],
   ['power', 'device.power'],
@@ -59,7 +58,6 @@ export function SettingsPage({ state, setPage }) {
           </Button>
         ))}
       </nav>
-      <ConnectionGroup state={state} />
       <DeviceSettings state={state} />
       <Group id="general" title={t('settings.general')}>
         <SwitchRow label={t('app.login')} checked={!!info?.openAtLogin} disabled={!info || loginBusy}

@@ -1,5 +1,5 @@
 # agents
-Document agent settings page in this area.
+Connections page: the Companion link, connected computers and the agents (voice targets, approvals, Kiro setup).
 
 [Folder index](README.md)
 

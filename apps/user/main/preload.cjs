@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('aic', {
   setSettings: (payload) => ipcRenderer.invoke('aic:setSettings', payload),
   resetSettings: () => ipcRenderer.invoke('aic:resetSettings'),
   command: (name) => ipcRenderer.invoke('aic:command', name),
+  pairAnother: () => ipcRenderer.invoke('aic:pairAnother'),
   hooks: (action) => ipcRenderer.invoke('aic:hooks', action),
   getPolicy: () => ipcRenderer.invoke('aic:getPolicy'),
   setPolicy: (policy) => ipcRenderer.invoke('aic:setPolicy', policy),

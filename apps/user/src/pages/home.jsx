@@ -38,7 +38,7 @@ export function HomePage({ state, setPage }) {
           <Fact label={t('voice.chatConnection')}>{h.voiceChat?.name || t('voice.noChat')}</Fact>
         </dl> : <>
           <p className="text-sm text-muted-foreground">{t(connectionHint)}</p>
-          <Button variant="outline" size="sm" className="justify-self-start" onClick={() => setPage('settings', 'connection')}>
+          <Button variant="outline" size="sm" className="justify-self-start" onClick={() => setPage('connections', 'connection')}>
             {t('home.connectionSettings')}
           </Button>
         </>}

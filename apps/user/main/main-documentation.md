@@ -10,6 +10,7 @@ Related documentation [desktop runtime](desktop-runtime-documentation.md).
 ## Navigation
 
 - Parent directory [user/](../user-documentation.md)
+- Group [adpcm](adpcm-documentation.md) — Decodes the Companion's IMA ADPCM voice lines to PCM.
 - Group [bridge](bridge-documentation.md) — Document desktop bridge and device transports in this area.
 - Group [client](client-documentation.md) — Loopback HTTP client.
 - Group [codex-chat-voice](codex-chat-voice-documentation.md) — Discovers local Codex chats and submits voice prompts to the selected conversation.

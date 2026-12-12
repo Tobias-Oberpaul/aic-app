@@ -1,26 +1,26 @@
 // Shell: navigation on the left, one page at a time on the right.
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Gauge, Settings2 } from 'lucide-react';
+import { Cable, Gauge, Settings2 } from 'lucide-react';
 import { cn } from '@ui/lib/utils';
 import { useI18n } from './i18n.jsx';
 import { useAppState } from './state.js';
 import { ConnectionBadge } from './layout.jsx';
 import { HomePage } from './pages/home.jsx';
-import { AgentsPage } from './pages/agents.jsx';
+import { ConnectionsPage } from './pages/agents.jsx';
 import { SettingsPage } from './pages/app-page.jsx';
 import { UpdateNotice } from './pages/updates.jsx';
 import { BatteryWarning } from './pages/battery.jsx';
 
 const PAGES = [
   { id: 'home', icon: Gauge, Page: HomePage },
-  { id: 'agents', icon: Bot, Page: AgentsPage },
+  { id: 'connections', icon: Cable, Page: ConnectionsPage },
   { id: 'settings', icon: Settings2, Page: SettingsPage },
 ];
 const routeFromHash = () => {
   const [id, section] = location.hash.slice(1).split('/');
-  if (id === 'voice') return { page: 'agents' };
-  if (id === 'device' || id === 'app') return { page: 'settings', section: section?.startsWith('updates-')
-    ? 'updates' : id === 'device' ? 'connection' : 'general' };
+  if (id === 'voice' || id === 'agents') return { page: 'connections' };
+  if (id === 'device' && !section?.startsWith('updates-')) return { page: 'connections', section: 'connection' };
+  if (id === 'device' || id === 'app') return { page: 'settings', section: section?.startsWith('updates-') ? 'updates' : 'general' };
   return PAGES.some((p) => p.id === id) ? { page: id, section } : { page: 'home' };
 };
 

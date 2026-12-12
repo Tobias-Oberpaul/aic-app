@@ -37,3 +37,9 @@ the old instance from claiming the device when discovery completes.
 The bridge sends `agent_activity` for the working state of the selected
 local Codex chat and `status: done` when a reply completes. See
 [desktop speech and dispatch](voice-documentation.md).
+
+Voice: the bridge answers each capture offer with `"codec":"ima"` and decodes `adpcm` lines to PCM ([adpcm.cjs](adpcm.cjs), tests in `adpcm.test.cjs`) before the voice handlers see them. Firmware before 0.1.4 ignores the field and keeps sending PCM.
+
+`/v1/pair` (POST) opens pairing on the Companion for another computer while this one stays connected (firmware 0.1.4+). `chat_target` includes `age`, the ms since the target chat was last used, so the Companion can send push-to-talk to the computer used most recently.
+
+The bridge sends `hello` with this computer's name. The pong's `hosts` list (name, `self`, `voice`, `chats`) appears as `hosts` in `/v1/health`.

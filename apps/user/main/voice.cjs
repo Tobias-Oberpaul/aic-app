@@ -263,7 +263,7 @@ class VoiceCommands {
       this.reset(session);
     } else if (msg.t === 'voice_audio') {
       if (this.session !== session || this.processing) return;
-      const pcm = decodePcm(msg.pcm, 512);
+      const pcm = decodePcm(msg.pcm, 2048);   // PCM lines are 512 bytes, decoded ADPCM lines 1024
       if (!pcm) return;
       const loud = rmsOf(pcm).rms >= RMS_THRESHOLD;
       const samples = pcm.length / 2;

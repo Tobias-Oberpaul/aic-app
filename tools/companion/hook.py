@@ -149,6 +149,14 @@ def risky(policy, tool, text):
     return False
 
 
+def where(event):
+    """Workspace and short session id for the log, so each Kiro window can be told apart."""
+    cwd = event.get("cwd") or (event.get("workspace_roots") or [None])[0] or ""
+    session = str(event.get("session_id") or event.get("conversation_id") or "")[:8]
+    name = os.path.basename(str(cwd).rstrip("/")) if cwd else "?"
+    return f"[{name}{' ' + session if session else ''}]"
+
+
 def trace(line):
     """One line per hook call in $TMPDIR/ai-companion-hook.log (to see if hooks fire)."""
     try:
@@ -229,7 +237,7 @@ def main():
 
     try:
         if args.event == "prompt":
-            trace(f"{args.agent} prompt")
+            trace(f"{args.agent} prompt {where(event)}")
             # First prompt of a session brings the bridge up (if plugged in),
             # so later permission prompts reach the device without delay.
             # Chat detection belongs to the desktop bridge even when the ESP is offline.
@@ -245,7 +253,7 @@ def main():
                 post("/v1/status", payload, timeout=2)
             return 0
         if args.event == "stop":
-            trace(f"{args.agent} stop")
+            trace(f"{args.agent} stop {where(event)}")
             payload = {"state": "done"}
             session_id = event.get("session_id")
             if args.agent == "codex" and isinstance(session_id, str):
@@ -264,7 +272,7 @@ def main():
             scope = policy.get("pretool_scope", "risky")
             if scope == "off" or (scope == "risky" and not risky(policy, tool, text)):
                 return 0
-            trace(f"{args.agent} pretool {tool}: {text[:100]}")
+            trace(f"{args.agent} pretool {where(event)} {tool}: {text[:100]}")
             decision = ask_device(args.agent, policy, tool, text, wait_s=8.0)
             if decision == "allow":
                 remember_allowed(tool, text)
@@ -281,7 +289,7 @@ def main():
             return 0
 
         # permission: Kiro / Codex is about to show its approval prompt.
-        trace(f"{args.agent} permission {tool}: {text[:100]}")
+        trace(f"{args.agent} permission {where(event)} {tool}: {text[:100]}")
         if recently_allowed(tool, text):
             trace("  -> allow (already allowed on the device)")
             print(json.dumps(decision_output(args.agent, "allow")))

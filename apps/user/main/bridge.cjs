@@ -12,6 +12,22 @@ const { EventEmitter } = require('node:events');
 const transports = require('./transports.cjs');
 const fs = require('node:fs/promises');
 const { FirmwareUpdate } = require('./firmware-update.cjs');
+const { decodeImaLine } = require('./adpcm.cjs');
+const os = require('node:os');
+// Shown in the other computers' apps: the name the user gave the computer (macOS
+// "Computer Name", otherwise the host name), printable ASCII, at most 24 characters.
+let ownName = null;
+const computerName = () => {
+  if (ownName === null) {
+    let name = '';
+    if (process.platform === 'darwin') {
+      try { name = require('node:child_process').execFileSync('scutil', ['--get', 'ComputerName'], { encoding: 'utf8', timeout: 2000 }).trim(); } catch { /* host name below */ }
+    }
+    if (!name) name = os.hostname().replace(/\.local$/i, '');
+    ownName = name.normalize('NFKD').replace(/[^ -~]/g, '').trim().slice(0, 24);
+  }
+  return ownName;
+};
 
 const PREFIX = '@AIC ';
 const VERIFY_TRIES = 4;                // x 2 s ping after opening (boot takes ~2 s)
@@ -120,7 +136,7 @@ class Device extends EventEmitter {
         if (this.stream !== stream) return;
         this.log(`companion connected on ${stream.port} (fw ${this.info.fw}, mode ${this.info.mode})`);
         try {
-          this.send({ t: 'hello' });
+          this.send({ t: 'hello', name: computerName() });
           if ((this.info.proto ?? 1) >= 2) this.send({ t: 'get' });
         } catch { /* gone again */ }
         this.emit('change');
@@ -175,7 +191,13 @@ class Device extends EventEmitter {
         this.lastPongAt = performance.now();
         Object.assign(this.info, { mode: msg.mode ?? null, pending: msg.pending ?? 0, fw: msg.fw ?? null,
                                    proto: msg.proto ?? 1, board: msg.board ?? null, chatMenu: msg.chat_menu === true,
-                                   ota: msg.ota === true, battery: msg.battery ?? null });
+                                   ota: msg.ota === true, battery: msg.battery ?? null,
+                                   // Firmware 0.1.4+: every computer connected to the Companion.
+                                   hosts: Array.isArray(msg.hosts) ? msg.hosts.slice(0, 4).map((h) => ({
+                                     name: typeof h?.name === 'string' ? h.name.slice(0, 24) : '',
+                                     self: h?.self === true, voice: h?.voice === true,
+                                     chats: Number.isInteger(h?.chats) ? h.chats : 0,
+                                   })) : null });
         this.pongs.splice(0).forEach((r) => r(true));
         break;
       case 'settings':
@@ -195,7 +217,15 @@ class Device extends EventEmitter {
       case 'voice_end': {
         // Push-to-talk sessions (>= 0x40000000) go to the agent, wake-word ones to the commands.
         const handler = Number.isInteger(msg.id) && msg.id >= 0x40000000 ? this.voice.agent : this.voice.commands;
-        try { handler?.handle(msg, (o) => this.send(o)); } catch (e) { this.log(`voice: ${e.message}`); }
+        // Ask for IMA ADPCM on accept (firmware 0.1.4+; older firmware ignores it and sends PCM)
+        // and hand the handlers PCM either way.
+        if (msg.t === 'voice_audio' && msg.adpcm !== undefined) {
+          const pcm = decodeImaLine(msg.adpcm);
+          if (!pcm) break;
+          msg = { t: 'voice_audio', id: msg.id, pcm: pcm.toString('base64') };
+        }
+        const reply = (o) => this.send(o.t === 'voice_reply' && o.action === 'accept' ? { ...o, codec: 'ima' } : o);
+        try { handler?.handle(msg, reply); } catch (e) { this.log(`voice: ${e.message}`); }
         break;
       }
       case 'ota':
@@ -249,7 +279,11 @@ class Device extends EventEmitter {
     const msg = { t: 'chat_target', index, count: options.length, auto: key === 'auto', title: label };
     const signature = JSON.stringify(msg);
     if (!force && signature === this.voiceSelectionPacket && Date.now() - this.voiceSelectionSentAt < 5000) return;
-    try { this.send(msg); } catch { return; }
+    // With several computers on one Companion, push-to-talk goes to the one whose chat was
+    // used last: tell it how long ago (ms) this target was active (firmware 0.1.4+).
+    const updatedAt = voice?.target?.chat.updatedAt;
+    const age = Number.isFinite(updatedAt) ? Math.max(0, Math.min(86_399_000, Date.now() - updatedAt)) : undefined;
+    try { this.send(age === undefined ? msg : { ...msg, age: Math.round(age) }); } catch { return; }
     this.voiceSelectionPacket = signature;
     this.voiceSelectionSentAt = Date.now();
   }
@@ -333,7 +367,7 @@ function makeHandler(dev) {
       if (url.pathname === '/v1/health') {
         const ok = dev.connected() && (performance.now() - dev.lastPongAt < 1500 || await dev.ping(1000));
         if (ok) dev.sendVoiceSelection();
-        return json(res, 200, { connected: ok, port: dev.path, transport: dev.transport, ...dev.info, bridge: 'app', voice: dev.voice.agent?.status ?? null, voiceChat: dev.voice.agent?.chat ?? null, voiceChatOptions: dev.voice.agent?.options ?? [], voiceChatSelected: dev.voice.agent?.selected ?? 'auto', detectedChat: dev.detectedChat?.name ?? null, voiceMeasurements: dev.voice.agent?.measurements ?? [], voiceWarmup: dev.voice.agent?.whisper?.warmupState ?? null, update: dev.update.state });
+        return json(res, 200, { connected: ok, computer: computerName(), port: dev.path, transport: dev.transport, ...dev.info, bridge: 'app', voice: dev.voice.agent?.status ?? null, voiceChat: dev.voice.agent?.chat ?? null, voiceChatOptions: dev.voice.agent?.options ?? [], voiceChatSelected: dev.voice.agent?.selected ?? 'auto', detectedChat: dev.detectedChat?.name ?? null, voiceMeasurements: dev.voice.agent?.measurements ?? [], voiceWarmup: dev.voice.agent?.whisper?.warmupState ?? null, update: dev.update.state });
       }
       if (url.pathname === '/v1/settings') {
         const raw = url.searchParams.get('since');
@@ -363,6 +397,9 @@ function makeHandler(dev) {
           return json(res, 200, { ok: true });
         }
         return sendOk(res, { t: 'status', s: data.state });
+      case '/v1/pair':
+        // Opens pairing on the Companion (90 s) for one more computer; this one stays connected.
+        return sendOk(res, { t: 'pair' });
       case '/v1/command':
         if (!COMMANDS.has(data.command)) return json(res, 400, { error: `command must be one of ${[...COMMANDS].sort().join(', ')}` });
         return sendOk(res, { t: 'cmd', c: data.command });
