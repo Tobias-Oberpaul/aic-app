@@ -1,6 +1,7 @@
 // Builds the renderer of the user app into apps/user/dist/ (esbuild + Tailwind).
 // Settings, colors, and identities come from the versioned device profile.
 import { build } from 'esbuild';
+import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -37,6 +38,13 @@ export async function buildUser() {
   await copyFile(path.join(HERE, 'index.html'), path.join(OUT, 'index.html'));
   await copyFile(path.join(HERE, 'theme.js'), path.join(OUT, 'theme.js'));
   await copyFile(path.join(ROOT, 'packages/brand/favicon.svg'), path.join(OUT, 'favicon.svg'));
+  let revision = null;
+  try {
+    revision = execFileSync('git', ['rev-parse', '--verify', 'HEAD'], {
+      cwd: ROOT, encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch { /* Building from a source archive is supported. */ }
+  await writeFile(path.join(OUT, 'build-info.json'), JSON.stringify({ revision }));
   return Date.now() - t0;
 }
 

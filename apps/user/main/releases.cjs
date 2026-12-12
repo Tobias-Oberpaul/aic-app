@@ -3,8 +3,10 @@
 const { createHash } = require('node:crypto');
 const { checkImage } = require('./firmware-update.cjs');
 
-const REPO = 'https://github.com/Tobias-Oberpaul/aic-website';
+const REPO = 'https://github.com/Tobias-Oberpaul/aic';
 const FEED = `${REPO}/releases/latest/download/updates.json`;
+const APP_COMPARISONS = 'https://api.github.com/repos/Tobias-Oberpaul/aic-app/compare/';
+const REVISION = /^[a-f0-9]{40}$/;
 const BOARD = 'Waveshare ESP32-S3-Touch-AMOLED-2.16';
 const FIRMWARE_ASSET = 'AI-Companion-Firmware-2.16.bin';
 const MAX_IMAGE = 3 * 1024 * 1024;
@@ -58,6 +60,23 @@ async function fetchFeed(fetcher = fetch) {
   return parseFeed(JSON.parse(await readBounded(response, 16 * 1024)));
 }
 
+async function checkAppRevision(revision, fetcher = fetch) {
+  if (typeof revision !== 'string' || !REVISION.test(revision)) return 'unknown';
+  const response = await fetcher(`${APP_COMPARISONS}${revision}...main?per_page=1&page=2`, {
+    cache: 'no-store', signal: AbortSignal.timeout(10_000),
+    headers: { Accept: 'application/vnd.github+json' },
+  });
+  if (response.status === 404) return 'unknown';
+  const comparison = JSON.parse(await readBounded(response, 256 * 1024));
+  switch (comparison.status) {
+    case 'ahead': return 'available';
+    case 'identical': return 'current';
+    case 'behind':
+    case 'diverged': return 'custom';
+    default: throw new Error('Invalid app revision comparison');
+  }
+}
+
 function imageVersion(image) {
   const bad = checkImage(image);
   if (bad) throw new Error(bad);
@@ -79,4 +98,4 @@ async function downloadFirmware(offer, fetcher = fetch) {
   return image;
 }
 
-module.exports = { BOARD, parseFeed, firmwareUpdate, fetchFeed, downloadFirmware };
+module.exports = { BOARD, parseFeed, firmwareUpdate, fetchFeed, checkAppRevision, downloadFirmware };

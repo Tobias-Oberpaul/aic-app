@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const test = require('node:test');
-const { BOARD, parseFeed, firmwareUpdate, fetchFeed, downloadFirmware } = require('./releases.cjs');
+const { BOARD, parseFeed, firmwareUpdate, fetchFeed, checkAppRevision, downloadFirmware } = require('./releases.cjs');
 
 const image = Buffer.alloc(64 * 1024);
 image[0] = 0xe9;
@@ -38,6 +38,21 @@ test('missing stable release is distinct from a failed check', async () => {
   await assert.rejects(() => fetchFeed(async () => new Response(null, { status: 500 })), /HTTP 500/);
   assert.deepEqual(await fetchFeed(async () => Response.json(manifest)), feed);
   await assert.rejects(() => fetchFeed(async () => new Response(' '.repeat(17_000))), /exceeds/);
+});
+
+test('offers an app update only when public main is ahead of the installed build', async () => {
+  const revision = 'a'.repeat(40);
+  const compare = (status) => checkAppRevision(revision, async (url) => {
+    assert.equal(new URL(url).pathname, `/repos/Tobias-Oberpaul/aic-app/compare/${revision}...main`);
+    return Response.json({ status });
+  });
+  assert.equal(await compare('ahead'), 'available');
+  assert.equal(await compare('identical'), 'current');
+  assert.equal(await compare('behind'), 'custom');
+  assert.equal(await compare('diverged'), 'custom');
+  assert.equal(await checkAppRevision(revision, async () => new Response(null, { status: 404 })), 'unknown');
+  assert.equal(await checkAppRevision(null, () => assert.fail('Source archives have no revision to check')), 'unknown');
+  await assert.rejects(() => checkAppRevision(revision, async () => new Response(null, { status: 403 })), /HTTP 403/);
 });
 
 test('firmware download checks the bounded response, checksum and embedded version', async () => {
