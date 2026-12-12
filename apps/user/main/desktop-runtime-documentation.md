@@ -13,3 +13,5 @@ The App starts from the Git checkout using the installed Electron dependency.
 The bridge connects automatically with USB preferred and Bluetooth as fallback. Existing single-transport preferences migrate to automatic mode.
 
 The Windows window and macOS Dock select the [transparent Companion raster icon](../../../packages/brand/brand-documentation.md) from Electron system appearance and refresh it when nativeTheme reports a change.
+
+The trusted installAppUpdate IPC invokes source-update.cjs. It blocks duplicate updates and defers restart during firmware/model downloads, approvals or voice work. State exposes appUpdating, appUpdateStep and appUpdateError to the renderer. Release polling cannot overwrite an active update, and firmware installation is disabled until it finishes. Startup consumes a persisted recovery error if needed.

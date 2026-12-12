@@ -3,9 +3,7 @@
 [Folder index](README.md)
 
 [`updates.jsx`](updates.jsx) checks desktop and firmware updates together and
-shows each applicable offer in Settings. It opens the Windows restart dialog
-after staging or opens the Mac package after confirmation. [`firmware.jsx`](firmware.jsx)
-handles online and local OTA transfers in the same section.
+shows each applicable offer in Settings. Update app prepares and checks a new source checkout before an automatic restart; no terminal instructions are shown. The firmware confirmation handles compatible GitHub Release OTA transfers in the same section.
 
 ## Contents
 

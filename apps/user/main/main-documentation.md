@@ -23,6 +23,7 @@ Related documentation [desktop runtime](desktop-runtime-documentation.md).
 - Group [loopback-chat-voice](loopback-chat-voice-documentation.md) — Finds supported local Kiro ACP and Claude connections and forwards prompts to their selected chats.
 - Group [preload](preload-documentation.md) — Exposes the renderer-facing IPC API.
 - Group [releases](releases-documentation.md) — Compares desktop builds with public main and verifies firmware updates.
+- Group [source-update](source-update-documentation.md) — Stage and apply source-checkout App updates with automatic restart and recovery.
 - Group [transports](transports-documentation.md) — Serial and BLE byte streams (BLE also writes update data).
 - Group [voice](voice-documentation.md) — Document desktop speech and agent dispatch in this area.
 - Group [voice-resources](voice-resources-documentation.md) — Temporarily release local Whisper models for an external GPU producer.

@@ -18,7 +18,6 @@
   "updates.app.custom": "This app build has changes outside the public main branch.",
   "updates.app.unknown": "This app build could not be matched to the public repository.",
   "updates.app.error": "The app update check failed. Try again later.",
-  "updates.appInstructions": "Quit AI Companion from the tray or menu bar. Run these commands one at a time in the aic-app folder to update and reopen it.",
   "updates.firmwareAvailable": "Firmware update {version} available",
   "updates.details": "View update",
   "updates.install": "Update",
@@ -221,5 +220,13 @@
   "agents.kiroIntro": "Optional: send approval requests from Kiro to your Companion. This setup applies to all Kiro projects. Connecting a voice chat is separate.",
   "agents.hooks.loading": "Checking…",
   "agents.hooks.error": "Could not check integration",
-  "agents.advancedRules": "Advanced approval rules"
+  "agents.advancedRules": "Advanced approval rules",
+  "updates.appInstall": "Update app",
+  "updates.appUpdating": "Updating…",
+  "updates.appRestartHint": "The app will restart automatically when the update is ready.",
+  "updates.appInstallFailed": "The app update could not be started. Please try again.",
+  "updates.step.fetch": "Downloading the latest app version…",
+  "updates.step.dependencies": "Preparing the update. You can keep using the app until it restarts.",
+  "updates.step.build": "Checking the new app build…",
+  "updates.step.restart": "Restarting the app…"
 }

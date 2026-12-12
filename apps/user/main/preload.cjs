@@ -5,6 +5,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('aic', {
   getState: () => ipcRenderer.invoke('aic:getState'),
   checkReleases: () => ipcRenderer.invoke('aic:checkReleases'),
+  installAppUpdate: () => ipcRenderer.invoke('aic:installAppUpdate'),
   installFirmwareUpdate: (version) => ipcRenderer.invoke('aic:installFirmwareUpdate', version),
   onState: (fn) => {
     const listener = (_e, s) => fn(s);
