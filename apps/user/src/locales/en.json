@@ -215,14 +215,11 @@
   "identity.mons": "Monster",
   "identity.bit": "Robot",
   "fw.bluetoothAudio": "Bluetooth updates transfer in short bursts and take longer. If you're using Bluetooth headphones at the same time, you can update over USB.",
-  "fw.choose": "Choose firmware file…",
-  "fw.manual": "Install firmware manually",
   "fw.externalBridge": "Updates without a cable go through the app's connection. Another bridge (Python) is running.",
   "fw.running": "Sending over {via} …",
   "fw.keepClose": "Keep the companion close. If it stops, the current firmware keeps running.",
   "fw.done": "Done after {s} s. The companion restarts and reconnects.",
   "fw.failed": "Update failed: {error}. The current firmware keeps running.",
   "fw.confirmTitle": "Update the firmware?",
-  "fw.confirmText": "{name} ({size}, {date}) is sent over {via}. The companion checks the file, restarts, and goes back to the current firmware if the new one does not start. Your settings stay.",
   "fw.start": "Update"
 }

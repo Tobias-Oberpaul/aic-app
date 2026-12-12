@@ -1,14 +1,11 @@
-// Firmware update without a cable (Bluetooth, or USB lines): pick the image, confirm,
+// Firmware updates from GitHub Releases (Bluetooth or USB): confirm the offer,
 // follow the progress. The device checks the image and restarts; a firmware that does
 // not start rolls back (firmware/main/ota.c).
 import React, { useState } from 'react';
-import { Upload } from 'lucide-react';
 import { Button } from '@ui/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@ui/components/ui/dialog';
 import { useI18n } from '../i18n.jsx';
-import { Disclosure, Message } from '../layout.jsx';
-
-const mb = (n) => `${(n / 1024 / 1024).toFixed(2)} MB`;
+import { Message } from '../layout.jsx';
 
 export function FirmwareControls({ state }) {
   const { t } = useI18n();
@@ -22,15 +19,10 @@ export function FirmwareControls({ state }) {
   const bluetooth = h?.port?.startsWith('BLE:');
   const via = t(bluetooth ? 'home.bluetooth' : 'home.usb');
 
-  const pick = async () => {
-    setError(null);
-    const img = await window.aic.pickFirmware();
-    if (img) setImage(img);
-  };
   const start = async () => {
     const img = image;
     setImage(null);
-    const r = await (img.version ? window.aic.installFirmwareUpdate(img.version) : window.aic.updateFirmware(img.file))
+    const r = await window.aic.installFirmwareUpdate(img.version)
       .catch((e) => ({ ok: false, error: e.message }));
     if (r.ok === false) setError(r.error);
   };
@@ -61,27 +53,19 @@ export function FirmwareControls({ state }) {
       {u.state === 'done' && <Message>{t('fw.done', { s: u.seconds ?? '?' })}</Message>}
       {u.state === 'error' && <Message tone="error">{t('fw.failed', { error: u.error })}</Message>}
       {error && <Message tone="error">{t('fw.failed', { error })}</Message>}
-      <Disclosure title={t('fw.manual')}>
-        <Button variant="ghost" size="sm" disabled={!ready} onClick={pick}>
-          <Upload aria-hidden="true" />{t('fw.choose')}
-        </Button>
-      </Disclosure>
 
       <Dialog open={!!image} onOpenChange={(o) => !o && setImage(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t('fw.confirmTitle')}</DialogTitle>
             <DialogDescription>
-              {image?.version
-                ? t('updates.firmwareConfirm', { version: image.version, via })
-                : t('fw.confirmText', { name: image?.name ?? '', size: image ? mb(image.size) : '', via,
-                                        date: image ? new Date(image.modified).toLocaleString() : '' })}
+              {t('updates.firmwareConfirm', { version: image?.version ?? '', via })}
             </DialogDescription>
           </DialogHeader>
           {bluetooth && <p className="text-sm text-muted-foreground">{t('fw.bluetoothAudio')}</p>}
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setImage(null)}>{t('common.cancel')}</Button>
-            <Button disabled={!ready || (!!image?.version && image.version !== state.firmwareUpdate)} onClick={start}>{t('fw.start')}</Button>
+            <Button disabled={!ready || (image?.version !== state.firmwareUpdate)} onClick={start}>{t('fw.start')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
