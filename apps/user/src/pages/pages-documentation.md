@@ -13,7 +13,7 @@ Render device controls, status, agents and settings.
 - Group [device](device-documentation.md) — Document device controls in Settings in this area.
 - Group [firmware](firmware-documentation.md) — Compatible offers and manual firmware image selection in Updates.
 - Group [home](home-documentation.md) — Document desktop overview in this area.
-- Group [updates](updates-documentation.md) — Checks desktop and firmware updates together and.
+- Group [updates](updates-documentation.md) — Shows independent App and firmware update results.
 - Group [voice](voice-documentation.md) — Document agent voice controls and diagnostics in this area.
 - Topic [app](app-documentation.md) — Unified settings page
 <!-- resource-bound:index:end -->

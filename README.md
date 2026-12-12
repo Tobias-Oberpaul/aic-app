@@ -31,10 +31,22 @@ The bridge starts in the background when you sign in. Use the starter to show
 the App. If you previously used the portable Windows release, turn off its
 autostart to avoid launching both versions.
 
-To update the App, quit it from the tray or menu bar, run `git pull --ff-only`,
-then run `npm run app:setup`. Repeat setup if you move the checkout. The settings
-and downloaded model stay in your user profile. Check for device firmware in
-**Settings → Updates**.
+The App checks the public `main` branch and the stable firmware feed at startup,
+every 30 minutes while running, and when you choose **Settings → Updates → Check for updates**.
+The settings show the installed App version and Git revision.
+
+When an App update is available, quit the App from the tray or menu bar. Run the
+commands in the existing `aic-app` checkout, one at a time. Stop if a command fails.
+
+```sh
+git pull --ff-only
+npm run app:setup
+npm run app:launch
+```
+
+Setup preserves the user settings and downloaded model. Repeat setup if you
+move the checkout. For a firmware offer, choose **Update** and confirm the device
+restart. Keep the Companion connected throughout the transfer.
 
 ## Development
 

@@ -22,7 +22,7 @@ Related documentation [desktop runtime](desktop-runtime-documentation.md).
 - Group [kit-launcher](kit-launcher-documentation.md) — Manages Windows shortcuts and the macOS app bundle and LaunchAgent. Setup preserves the existing login preference.
 - Group [loopback-chat-voice](loopback-chat-voice-documentation.md) — Finds supported local Kiro ACP and Claude connections and forwards prompts to their selected chats.
 - Group [preload](preload-documentation.md) — Exposes the renderer-facing IPC API.
-- Group [releases](releases-documentation.md) — Checks the stable firmware feed and verifies OTA downloads.
+- Group [releases](releases-documentation.md) — Compares desktop builds with public main and verifies firmware updates.
 - Group [transports](transports-documentation.md) — Serial and BLE byte streams (BLE also writes update data).
 - Group [voice](voice-documentation.md) — Document desktop speech and agent dispatch in this area.
 - Group [voice-resources](voice-resources-documentation.md) — Temporarily release local Whisper models for an external GPU producer.

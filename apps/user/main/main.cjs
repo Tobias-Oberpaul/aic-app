@@ -22,6 +22,8 @@ const SMOKE = process.argv.includes('--smoke');
 const startup = createKitLauncher({ appDir: path.resolve(__dirname, '..'), electron: process.execPath });
 const argValue = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const INDEX = path.join(__dirname, '..', 'dist', 'index.html');
+const buildRevision = fs.readFile(path.join(path.dirname(INDEX), 'build-info.json'), 'utf8')
+  .then((data) => JSON.parse(data).revision).catch(() => null);
 // Front silhouette of the companion (packages/brand, enclosure/tools/brand_icon.py).
 const BRAND_DIR = path.resolve(__dirname, '../../../packages/brand');
 
@@ -45,6 +47,7 @@ const state = {
   settingsBlocked: null,                     // null | 'bridge' (bridge has no /v1/settings)
   whisperDownload: null,
   releaseStatus: 'idle',
+  appUpdateStatus: 'idle',
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -122,14 +125,22 @@ const publicState = () => ({
 function refreshRelease() {
   if (releaseCheck) return releaseCheck;
   state.releaseStatus = 'checking';
+  state.appUpdateStatus = 'checking';
   push();
-  releaseCheck = releases.fetchFeed().then((feed) => {
+  const firmwareCheck = releases.fetchFeed().then((feed) => {
     release = feed;
     state.releaseStatus = feed ? 'checked' : 'unpublished';
   }).catch((error) => {
     state.releaseStatus = 'error';
-    log(`release check: ${error.message}`);
-  }).finally(() => {
+    log(`firmware update check: ${error.message}`);
+  });
+  const appCheck = buildRevision.then(releases.checkAppRevision).then((status) => {
+    state.appUpdateStatus = status;
+  }).catch((error) => {
+    state.appUpdateStatus = 'error';
+    log(`app update check: ${error.message}`);
+  });
+  releaseCheck = Promise.all([firmwareCheck, appCheck]).finally(() => {
     releaseCheck = null;
     if (!quitting) push();
   });
@@ -403,8 +414,9 @@ function registerIpc() {
   });
   handle('aic:getPolicy', () => hooks.readPolicy());
   handle('aic:setPolicy', (policy) => hooks.writePolicy(policy ?? {}));
-  handle('aic:getApp', () => ({
+  handle('aic:getApp', async () => ({
     version: app.getVersion(),
+    revision: await buildRevision,
     platform: process.platform,
     ...startup.status(),
     logs: logs.slice(-80),
@@ -504,7 +516,7 @@ if (!SMOKE && !app.requestSingleInstanceLock()) {
         ensureKiroExtension({ log }).catch((e) => log(`Kiro: extension not installed (${e.message})`));
       }
       refreshRelease();
-      releaseTimer = setInterval(refreshRelease, 4 * 60 * 60 * 1000);
+      releaseTimer = setInterval(refreshRelease, 30 * 60 * 1000);
     }
   });
   app.on('activate', showWindow);

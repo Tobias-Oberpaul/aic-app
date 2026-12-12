@@ -1,7 +1,7 @@
 {
   "name": "ai-companion-app",
   "productName": "AI Companion",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Connects the AI Companion to your agents and changes its settings.",
   "private": true,
   "main": "main/main.cjs",
