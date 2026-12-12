@@ -22,3 +22,6 @@ __pycache__/
 apps/creator/.build/
 apps/website/.build/
 exports/
+
+# Prepared app updates and recovery state
+.aic-update/

@@ -15,7 +15,7 @@ export function FirmwareControls({ state }) {
   const u = h?.update ?? { state: 'idle' };
   const running = u.state === 'running';
   const ours = state.bridge.kind === 'app';
-  const ready = !!h?.connected && ours && !running && !state.firmwareDownload;
+  const ready = !!h?.connected && ours && !running && !state.firmwareDownload && !state.appUpdating;
   const bluetooth = h?.port?.startsWith('BLE:');
   const via = t(bluetooth ? 'home.bluetooth' : 'home.usb');
 

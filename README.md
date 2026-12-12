@@ -35,14 +35,9 @@ The App checks the public `main` branch and the stable firmware feed at startup,
 every 30 minutes while running, and when you choose **Settings → Updates → Check for updates**.
 The settings show the installed App version and Git revision.
 
-When an App update is available, quit the App from the tray or menu bar. Run the
-commands in the existing `aic-app` checkout, one at a time. Stop if a command fails.
-
-```sh
-git pull --ff-only
-npm run app:setup
-npm run app:launch
-```
+When an App update is available, choose **Update app** in Settings → Updates.
+The App prepares the new version, then restarts automatically. Local edits or
+custom commits block automatic updates rather than being overwritten.
 
 Setup preserves the user settings and downloaded model. Repeat setup if you
 move the checkout. For a firmware offer, choose **Update** and confirm the device

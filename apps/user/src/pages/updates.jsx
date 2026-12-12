@@ -4,8 +4,6 @@ import { useI18n } from '../i18n.jsx';
 import { Fact, Group, Message } from '../layout.jsx';
 import { FirmwareControls } from './firmware.jsx';
 
-const APP_UPDATE_COMMANDS = 'git pull --ff-only\nnpm run app:setup\nnpm run app:launch';
-
 export function UpdateNotice({ state, page, setPage }) {
   const { t } = useI18n();
   const notices = [];
@@ -23,6 +21,15 @@ export function UpdateNotice({ state, page, setPage }) {
 export function CompanionUpdates({ state, info }) {
   const { t } = useI18n();
   const [checkError, setCheckError] = useState(false);
+  const [installError, setInstallError] = useState(null);
+  const [requested, setRequested] = useState(false);
+  const updating = requested || state.appUpdating;
+  const install = async () => {
+    setRequested(true); setInstallError(null);
+    try { const result = await window.aic.installAppUpdate(); if (!result.ok) setInstallError(result.error); }
+    catch { setInstallError(t('updates.appInstallFailed')); }
+    finally { setRequested(false); }
+  };
   const status = state.releaseStatus;
   const appStatus = state.appUpdateStatus;
   const search = async () => {
@@ -33,7 +40,7 @@ export function CompanionUpdates({ state, info }) {
   const checkStatus = checkError ? 'error' : status;
   return (
     <Group id="updates" title={t('updates.title')} actions={(
-      <Button variant="outline" size="sm" disabled={status === 'checking'} onClick={search}>
+      <Button variant="outline" size="sm" disabled={updating || status === 'checking'} onClick={search}>
         {t('updates.check')}
       </Button>
     )}>
@@ -42,15 +49,17 @@ export function CompanionUpdates({ state, info }) {
           {info?.version ?? '–'}{info?.revision && <span className="ml-2 font-mono text-xs text-muted-foreground">{info.revision.slice(0, 7)}</span>}
         </Fact>
       </dl>
-      {appStatus && appStatus !== 'idle' && <div role="status">
+      {!updating && appStatus && appStatus !== 'idle' && <div role="status">
         <Message tone={appStatus === 'error' ? 'error' : 'muted'}>{t(`updates.app.${appStatus}`)}</Message>
       </div>}
-      {appStatus === 'available' && (
-        <div className="space-y-2 text-sm">
-          <p>{t('updates.appInstructions')}</p>
-          <pre className="overflow-auto select-text rounded-md bg-muted p-3"><code>{APP_UPDATE_COMMANDS}</code></pre>
-        </div>
-      )}
+      {(appStatus === 'available' || state.appUpdateError || updating) && <div className="space-y-2 text-sm">
+        <p>{t('updates.appRestartHint')}</p>
+        <Button size="sm" disabled={updating || status === 'checking'} onClick={install}>
+          {t(updating ? 'updates.appUpdating' : 'updates.appInstall')}
+        </Button>
+      </div>}
+      {state.appUpdating && <div role="status" aria-live="polite"><Message>{t('updates.step.' + (state.appUpdateStep || 'fetch'))}</Message></div>}
+      {(installError || state.appUpdateError) && <Message tone="error">{installError || state.appUpdateError}</Message>}
       <dl>
         <Fact label={t('home.firmware')}>{state.health?.connected ? state.health.fw ?? '–' : '–'}</Fact>
       </dl>

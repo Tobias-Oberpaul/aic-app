@@ -17,6 +17,8 @@ const transports = require('./transports.cjs');
 const { createKitLauncher } = require('./kit-launcher.cjs');
 const { downloadModel } = require('./whisper-model.cjs');
 const releases = require('./releases.cjs');
+const sourceUpdate = require('./source-update.cjs');
+const SOURCE_ROOT = path.resolve(__dirname, '../../..');
 
 const SMOKE = process.argv.includes('--smoke');
 const startup = createKitLauncher({ appDir: path.resolve(__dirname, '..'), electron: process.execPath });
@@ -48,6 +50,9 @@ const state = {
   whisperDownload: null,
   releaseStatus: 'idle',
   appUpdateStatus: 'idle',
+  appUpdating: false,
+  appUpdateStep: null,
+  appUpdateError: null,
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -123,6 +128,7 @@ const publicState = () => ({
 });
 
 function refreshRelease() {
+  if (state.appUpdating) return Promise.resolve();
   if (releaseCheck) return releaseCheck;
   state.releaseStatus = 'checking';
   state.appUpdateStatus = 'checking';
@@ -147,11 +153,36 @@ function refreshRelease() {
   return releaseCheck;
 }
 
+function canRestartForUpdate() {
+  const dev = own?.dev;
+  return !firmwareDownload && !modelDownload && !dev?.busyForHandoff() && !(state.health?.pending > 0);
+}
+
+async function installAppUpdate() {
+  if (state.appUpdating) return { ok: false, error: 'An app update is already running.' };
+  if (!canRestartForUpdate()) return { ok: false, error: 'Finish the current recording, approval or download before updating.' };
+  if (releaseCheck) await releaseCheck;
+  if (state.appUpdating || !canRestartForUpdate()) return { ok: false, error: 'The app is busy. Try again when the current operation finishes.' };
+  state.appUpdating = true; state.appUpdateStep = 'fetch'; state.appUpdateError = null;
+  push();
+  const failed = error => {
+    state.appUpdating = false; state.appUpdateStep = null; state.appUpdateError = error;
+    log('app update: ' + error); push();
+  };
+  try {
+    await sourceUpdate.startUpdate({ root: SOURCE_ROOT, canRestart: canRestartForUpdate,
+      onProgress: step => { state.appUpdateStep = step; push(); }, onError: failed,
+      onRestart: () => { quitting = true; app.quit(); },
+    });
+    return { ok: true };
+  } catch (error) { failed(error.message); return { ok: false, error: error.message }; }
+}
+
 async function installOfferedFirmware(version) {
   const offer = getFirmwareUpdate();
   const dev = own?.dev;
   const stream = dev?.stream;
-  if (!offer || version !== offer.version ||
+  if (state.appUpdating || !offer || version !== offer.version ||
       !stream || firmwareDownload || dev.update.busy()) {
     return { ok: false, error: 'Firmware update no longer available' };
   }
@@ -391,6 +422,7 @@ const bridgeResult = (r) => (r.status === 200 && r.json ? r.json : { ok: false, 
 function registerIpc() {
   handle('aic:getState', () => publicState());
   handle('aic:checkReleases', refreshRelease);
+  handle('aic:installAppUpdate', installAppUpdate);
   handle('aic:installFirmwareUpdate', installOfferedFirmware);
   handle('aic:setSettings', async (payload) => {
     const body = {};
@@ -499,6 +531,8 @@ if (!SMOKE && !app.requestSingleInstanceLock()) {
     if (!argv.includes('--hidden')) showWindow();
   });
   app.whenReady().then(async () => {
+    const updateResult = await sourceUpdate.readResult(SOURCE_ROOT);
+    if (updateResult?.error) state.appUpdateError = updateResult.error;
     registerIpc();
     if (!SMOKE) {
       tray = new Tray(icon(false));
