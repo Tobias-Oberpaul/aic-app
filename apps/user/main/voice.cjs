@@ -133,12 +133,19 @@ class Whisper {
     this.startup = null;
     this.warmupState = null;
     this.closed = false;
+    this.paused = false;
+    this.transcribing = 0;
+    this.resumeRequested = false;
+    this.warmCuda = false;
   }
 
   ctxArgs() { return this.audioContext ? ['-ac', String(this.audioContext)] : []; }
 
   start({ warmCuda = false } = {}) {
-    this.startup ??= this.prepare(warmCuda);
+    if (this.closed) return Promise.resolve();
+    this.warmCuda ||= warmCuda;
+    if (this.paused) { this.resumeRequested = true; return Promise.resolve(); }
+    this.startup ??= this.prepare(this.warmCuda);
     return this.startup;
   }
 
@@ -147,16 +154,16 @@ class Whisper {
       await fs.access(path.join(path.dirname(this.cli), 'ggml-cuda.dll')).then(() => true, () => false);
     if (cuda) this.warmupState = 'warming';
     await this.startServer();
-    if (!cuda || this.closed) return;
+    if (!cuda || this.closed || this.paused) return;
     if (!this.port) { this.warmupState = 'unavailable'; return; }
     try {
       // Feed the local backend a silent clip. Its result never enters ChatVoice.
       await this.infer(wav(Buffer.alloc(RATE * 2 * 3)), 45000);
-      if (this.closed) return;
+      if (this.closed || this.paused) return;
       this.warmupState = 'ready';
       this.log('Whisper CUDA warm-up complete');
     } catch {
-      if (this.closed) return;
+      if (this.closed || this.paused) return;
       this.warmupState = 'unavailable';
       this.log('Whisper CUDA warm-up failed; regular transcription remains available');
     }
@@ -166,7 +173,7 @@ class Whisper {
     const server = path.join(path.dirname(this.cli), `whisper-server${path.extname(this.cli)}`);
     try { await fs.access(server); } catch { return; }
     const port = await freePort();
-    if (this.closed) return;
+    if (this.closed || this.paused) return;
     const process = spawn(server, ['-m', this.model, '-l', 'de', '-nt', ...this.ctxArgs(), '--host', '127.0.0.1', '--port', String(port)],
       { stdio: 'ignore', windowsHide: true });
     this.server = process;
@@ -185,7 +192,15 @@ class Whisper {
   }
 
   async transcribe(pcm) {
+    if (this.paused) throw new Error('Speech recognition is temporarily paused for a GPU task');
+    this.transcribing++;
+    try { return await this.transcribeClip(pcm); }
+    finally { this.transcribing--; }
+  }
+
+  async transcribeClip(pcm) {
     await this.startup;
+    if (this.paused) throw new Error('Speech recognition is temporarily paused for a GPU task');
     if (this.closed) throw new Error('Whisper is closed');
     const clip = wav(pcm);
     if (this.port) return this.infer(clip, this.timeoutMs);
@@ -214,7 +229,44 @@ class Whisper {
     return result.text.trim();
   }
 
-  close() { this.closed = true; this.server?.kill(); this.server = null; this.port = null; }
+  async suspend() {
+    if (this.closed || this.paused) return;
+    if (this.transcribing) throw Object.assign(new Error('Whisper is transcribing'), { status: 409 });
+    this.resumeRequested = !!this.startup;
+    this.paused = true;
+    this.warmupState = 'paused';
+    const server = this.server;
+    if (server && server.exitCode == null && server.signalCode == null) {
+      await new Promise((resolve, reject) => {
+        const done = (error) => {
+          clearTimeout(timer);
+          server.removeListener('exit', exited);
+          server.removeListener('error', failed);
+          error ? reject(error) : resolve();
+        };
+        const exited = () => done();
+        const failed = error => done(error);
+        const timer = setTimeout(() => done(new Error('Whisper did not release its server process')), 8000);
+        server.once('exit', exited);
+        server.once('error', failed);
+        if (!server.kill()) done(new Error('Could not stop the Whisper server'));
+      });
+    }
+    await this.startup?.catch(() => {});
+    if (this.server === server) { this.server = null; this.port = null; }
+    this.startup = null;
+  }
+
+  async resume() {
+    if (this.closed || !this.paused) return;
+    const restart = this.resumeRequested;
+    this.paused = false;
+    this.resumeRequested = false;
+    this.warmupState = null;
+    if (restart) await this.start({ warmCuda: this.warmCuda });
+  }
+
+  close() { this.closed = true; this.resumeRequested = false; this.server?.kill(); this.server = null; this.port = null; }
 }
 
 const decodePcm = (b64, max) => {

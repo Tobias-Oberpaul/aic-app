@@ -42,8 +42,13 @@ test('installs through the Kiro CLI only when the version is missing', async (t)
 });
 
 test('finds Kiro per platform', () => {
-  const mac = findKiro({ platform: 'darwin', home: '/h', exists: p => p.startsWith('/h/Applications/Kiro.app') });
-  assert.deepEqual(mac, { executable: '/h/Applications/Kiro.app/Contents/MacOS/Kiro', cli: '/h/Applications/Kiro.app/Contents/Resources/app/out/cli.js' });
+  const macHome = '/h';
+  const macApp = path.join(macHome, 'Applications', 'Kiro.app');
+  const mac = findKiro({ platform: 'darwin', home: macHome, exists: p => p.startsWith(macApp + path.sep) });
+  assert.deepEqual(mac, {
+    executable: path.join(macApp, 'Contents', 'MacOS', 'Kiro'),
+    cli: path.join(macApp, 'Contents', 'Resources', 'app', 'out', 'cli.js'),
+  });
   const win = findKiro({ platform: 'win32', env: { LOCALAPPDATA: 'C:/L' }, exists: () => true });
   assert.equal(win.executable, path.join('C:/L', 'Programs/Kiro', 'Kiro.exe'));
   assert.equal(findKiro({ platform: 'linux', exists: () => true }), null);

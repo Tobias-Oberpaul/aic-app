@@ -24,3 +24,7 @@ The host owns the selection shared by the app and the ESP. Automatic mode
 uses the latest chat. A manually selected chat stays selected across app
 restarts. An unavailable pinned chat does not redirect an incoming recording.
 The host verifies and pins the destination at the start of push-to-talk.
+
+## Temporary speech pause
+
+When bridge health reports `voiceGpuPaused`, the existing Message component explains that recognition is temporarily unavailable and will resume automatically. The normal hold-to-speak hint is hidden until restoration. No saved user switch or chat choice is changed.
