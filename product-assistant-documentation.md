@@ -9,7 +9,7 @@ They are versioned with the project and updated deliberately together. The
 [upstream installation guide](https://github.com/Tobias-Oberpaul/product-assistant/blob/fc1247e72fcfc54e856dd0a7ffaaf3619df31f9a/INSTALLATION.md)
 covers discovery and Kiro custom agents.
 
-- [Product requirements](.agents/skills/product-requirements/SKILL.md) keeps intended behavior in the [central AIC requirements](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/docs/requirements-documentation.md) with stable IDs across all three repos.
+- [Product requirements](.agents/skills/product-requirements/SKILL.md) keeps intended behavior in the [central AIC requirements](https://github.com/Tobias-Oberpaul/ai-companion/blob/main/docs/requirements-documentation.md) with stable IDs across all three repos.
 - [Resource-bound documentation](.agents/skills/resource-bound-documentation/SKILL.md) maintains the [local source index](apps/user/README.md) and related functional documentation.
 - [Decision records](.agents/skills/decision-records/SKILL.md) preserves consequential alternatives and evidence beside the owning document.
 

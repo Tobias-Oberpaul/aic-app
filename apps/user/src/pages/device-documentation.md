@@ -19,6 +19,6 @@ Battery telemetry is read-only and follows the connected device's bridge health.
 The firmware confirmation explains paced Bluetooth updates and offers USB
 as an option for simultaneous Bluetooth audio.
 
-The Battery group sets `rest`, the minutes asleep on battery before the display turns off (1–30, whole minutes). It is hidden when the firmware does not report `rest`. See [DEV-06](https://github.com/Tobias-Oberpaul/ai-companion/blob/codex/project-structure/docs/requirements/device.md#dev-06).
+The Battery group sets `rest`, the minutes asleep on battery before the display turns off (1–30, whole minutes). It is hidden when the firmware does not report `rest`. See [DEV-06](https://github.com/Tobias-Oberpaul/ai-companion/blob/main/docs/requirements/device.md#dev-06).
 
 Connections page (`agents.jsx`, `ConnectionsPage`): the Companion link (`ConnectionGroup`), the connected devices as tiles (`DevicesGroup`: one tile per computer from the pong's `hosts`, firmware 0.1.4+, otherwise only this computer; a dashed tile opens pairing for another computer for 90 s) and the agents. The battery level moved to Settings → Battery.
