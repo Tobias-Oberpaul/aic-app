@@ -11,3 +11,7 @@ The voice adapter still verifies queue support before listing destinations.
 Related documentation [desktop runtime](desktop-runtime-documentation.md).
 
 [Local navigation](main-documentation.md)
+
+The desktop app uses automatic USB-first connection. load() normalizes legacy usb/ble preferences to auto, and save() ignores transport edits so voice-setting saves cannot restore a hidden single-transport mode.
+
+- `config.test.cjs` — Verifies migration of old transport preferences and prevents speech-setting saves from restoring a hidden mode.

@@ -5,16 +5,16 @@ Document agent voice controls and diagnostics in this area.
 
 ## Contents
 
-- [`voice.jsx`](voice.jsx) — Chat routing, speech commands, local model setup and diagnostics inside Agents.
+- [`voice.jsx`](voice.jsx) — Chat routing, speech commands, local model setup and diagnostics inside Connections.
 
 ## How it fits together
 
-The Agents page shows the current chat and the speech-command controls. A
+The Connections page separates speaking to an agent from wake-word commands for the Companion. A
 project folder is not required for starting a voice session.
 
 The Speech diagnostics disclosure contains the Whisper runtime and model
 details as well as latency measurements when available. Model download,
-progress, cancellation and retry remain directly accessible when needed.
+progress, cancellation and retry remain directly accessible in Speak to agents when needed. The closed diagnostics disclosure and command-recognition switch render before config arrives so normal ready-state loading does not insert those controls. Companion voice commands explains German wake-word commands, optional host recognition and percentage adjustments separately from middle-button agent dictation.
 
 ## Chat selection
 

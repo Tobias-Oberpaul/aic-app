@@ -5,15 +5,14 @@ Document device controls in Settings in this area.
 
 ## Contents
 
-- [`device.jsx`](device.jsx) — Transport choice, pairing help, appearance, audio, battery rest time and device reset.
+- [`device.jsx`](device.jsx) — Automatic connection status, pairing help, appearance, audio, battery rest time and device reset.
 - [`battery.jsx`](battery.jsx) — Battery charge in Overview and Connection and a low-charge warning throughout the app.
 - [`firmware.jsx`](firmware.jsx) — Compatible GitHub Release offers and firmware installation confirmation in Updates.
 
 ## How it fits together
 
 Device settings are mirrored from the firmware. Changes go through IPC and the bridge settings API.
-Bluetooth pairing help is available in Connection when Bluetooth is enabled
-and no verified Bluetooth link is active. Hardware information and reset are
+Connection always explains USB-first automatic selection and shows the active transport without fetching app configuration on mount. This avoids inserting a late transport selector. Bluetooth pairing help is available when no verified Bluetooth link is active. Hardware information and reset are
 under About and log. Firmware installation is offered through compatible GitHub Releases in Updates.
 Battery telemetry is read-only and follows the connected device's bridge health.
 The firmware confirmation explains paced Bluetooth updates and offers USB

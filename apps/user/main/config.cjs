@@ -9,9 +9,8 @@ const { promisify } = require('node:util');
 const { app } = require('electron');
 const { MODEL_FILE, MODEL_BYTES } = require('./whisper-model.cjs');
 
-const TRANSPORTS = ['auto', 'usb', 'ble'];
 const DEFAULTS = {
-  transport: 'auto',          // Bluetooth first, then USB
+  transport: 'auto',          // USB first, Bluetooth fallback
   voiceCommands: false,       // "Hallo â€¦" + German command via whisper (else the device's own recognizer)
   voiceTarget: 'auto',
   voiceChatSelection: 'auto',
@@ -114,7 +113,7 @@ function detect(project = '') {
 function load() {
   let saved = {};
   try { saved = JSON.parse(fs.readFileSync(file(), 'utf8')); } catch { /* first start */ }
-  return { ...DEFAULTS, ...saved };
+  return { ...DEFAULTS, ...saved, transport: 'auto' }; // Migrate old single-transport preferences.
 }
 
 function save(next) {
@@ -123,7 +122,6 @@ function save(next) {
   if (typeof next.voiceChatSelection === 'string' && next.voiceChatSelection.length <= 160) {
     clean.voiceChatSelection = next.voiceChatSelection;
   }
-  if (TRANSPORTS.includes(next.transport)) clean.transport = next.transport;
   for (const k of ['voiceCommands', 'kiroVoice']) if (typeof next[k] === 'boolean') clean[k] = next[k];
   for (const k of ['kiroCwd', 'kiroExecutable', 'whisperCli', 'whisperModel']) {
     if (typeof next[k] === 'string') clean[k] = next[k].trim();
@@ -154,4 +152,4 @@ function effective() {
   return e;
 }
 
-module.exports = { load, save, effective, downloadedModelPath, findCodexExecutable, TRANSPORTS };
+module.exports = { load, save, effective, downloadedModelPath, findCodexExecutable };

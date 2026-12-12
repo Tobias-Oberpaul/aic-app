@@ -233,7 +233,7 @@ function bridgeOptions() {
     });
     whisper.start({ warmCuda: true }).catch((e) => log(`agent Whisper: ${e.message}`));
   }
-  log(`bridge: ${c.transport === 'auto' ? 'Bluetooth, then USB' : c.transport.toUpperCase()}` +
+  log(`bridge: ${c.transport === 'auto' ? 'USB, then Bluetooth' : c.transport.toUpperCase()}` +
       `, voice commands ${opts.voice.commands ? 'on' : 'off'}`);
   return opts;
 }

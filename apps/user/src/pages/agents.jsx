@@ -15,33 +15,33 @@ function KiroHooks() {
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  useEffect(() => { window.aic.hooks('status').then(setStatus); }, []);
+  useEffect(() => { window.aic.hooks('status').then(setStatus).catch(e => setError(String(e.message || e))); }, []);
   const run = async (action) => {
     setBusy(true);
     setError(null);
     try { setStatus(await window.aic.hooks(action)); } catch (e) { setError(String(e.message || e)); }
     setBusy(false);
   };
-  if (!status) return null;
-  const state = !status.installed ? 'missing' : status.outdated ? 'outdated' : 'installed';
+  const state = !status ? (error ? 'error' : 'loading') : !status.installed ? 'missing' : status.outdated ? 'outdated' : 'installed';
   return (
-    <Group title={t('agents.kiro')} actions={(
+    <Group title={t('agents.kiroSetup')} actions={(
       <div className="flex gap-2">
-        {status.installed && <Button variant="outline" size="sm" disabled={busy} onClick={() => run('uninstall')}>{t('agents.remove')}</Button>}
-        {state !== 'installed' && (
+        {status?.installed && <Button variant="outline" size="sm" disabled={busy} onClick={() => run('uninstall')}>{t('agents.remove')}</Button>}
+        {status && state !== 'installed' && (
           <Button size="sm" disabled={busy || !status.python} onClick={() => run('install')}>
             {state === 'outdated' ? t('agents.update') : t('agents.install')}
           </Button>
         )}
       </div>
     )}>
+      <p className="text-sm text-muted-foreground">{t('agents.kiroIntro')}</p>
       <dl className="grid">
         <Fact label={t('agents.hooks')}>{t(`agents.hooks.${state}`)}</Fact>
-        <Fact label="Python">{status.python ?? t('agents.noPythonShort')}</Fact>
       </dl>
-      {!status.python && <Message tone="error">{t('agents.noPython')}</Message>}
-      {status.installed && <Message>{t('agents.newSession')}</Message>}
+      {status && !status.python && <Message tone="error">{t('agents.noPython')}</Message>}
+      {status?.installed && <Message>{t('agents.newSession')}</Message>}
       {error && <Message tone="error">{error}</Message>}
+      {status?.installed && <Disclosure title={t('agents.advancedRules')}><Policy /></Disclosure>}
     </Group>
   );
 }
@@ -106,12 +106,7 @@ export function ConnectionsPage({ state }) {
       <ConnectionGroup state={state} />
       <AgentVoiceGroups state={state} />
       <Approvals state={state} />
-      <Group>
-        <Disclosure title={t('agents.kiroSetup')}>
-          <KiroHooks />
-          <Policy />
-        </Disclosure>
-      </Group>
+      <KiroHooks />
     </>
   );
 }
