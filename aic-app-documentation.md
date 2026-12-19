@@ -8,6 +8,7 @@ Develop and run the Windows and macOS Companion desktop app.
 
 - Group [AGENTS](AGENTS-documentation.md) — Defines shared repository instructions and task-based documentation routes.
 - Group [CLAUDE](CLAUDE-documentation.md) — Loads the shared agent instructions in Claude Code.
+- Group [LICENSE](LICENSE-documentation.md) — Declares the license under which this project can be reused.
 - Group [package-lock](package-lock-documentation.md) — Pins the npm dependency graph for reproducible installs.
 - Topic [product-assistant](product-assistant-documentation.md) — Project-local skills for requirements, implementation documentation, and decision records.
 - Directory [apps/](apps/apps-documentation.md) — Development entry points for the product applications in this repository.
