@@ -6,7 +6,7 @@
   "private": true,
   "main": "main/main.cjs",
   "author": "Tobias Oberpaul",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "build": "node build.mjs",
     "start": "node build.mjs && electron . --source-kit",

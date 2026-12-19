@@ -1,6 +1,7 @@
 {
   "name": "ai-companion",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "AI Companion desktop app",
   "scripts": {
