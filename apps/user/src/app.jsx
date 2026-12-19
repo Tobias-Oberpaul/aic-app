@@ -54,7 +54,7 @@ export function App() {
             <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}
                     className={cn('flex h-11 items-center gap-3 rounded-md px-3 text-left text-sm outline-none transition-colors',
                       'focus-visible:ring-1 focus-visible:ring-ring',
-                      page === id ? 'bg-background font-medium text-foreground shadow-sm' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground')}>
+                      page === id ? 'bg-foreground font-medium text-background' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground')}>
               <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
               {t(`nav.${id}`)}
             </button>
