@@ -30,3 +30,5 @@ Generate the launcher icons with [brand_icon.py](https://github.com/Tobias-Oberp
 - Group [icon-macos](icon-macos-documentation.md) — macOS app icon: the black Companion mark on a white rounded tile.
 - Group [kit](kit-documentation.md) — Native icons for the desktop app launcher.
 <!-- resource-bound:index:end -->
+
+The icons trace the left half of the front silhouette and mirror it, so the right-side USB port and buttons leave no notch.
